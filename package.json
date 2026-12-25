@@ -1,0 +1,105 @@
+{
+  "name": "nova3d",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "desktop/build/main.cjs",
+  "description": "Nova3D - 跨端（Web / 移动端 / 微信小程序）TypeScript 3D 游戏引擎底层架构",
+  "engines": {
+    "node": ">=18"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:neural3d": "node scripts/build-neural3d.mjs",
+    "neural3d:train:text": "node scripts/build-neural3d.mjs && node packages/neural3d/dist/cli/train.mjs text",
+    "neural3d:train:image": "node scripts/build-neural3d.mjs && node packages/neural3d/dist/cli/train.mjs image",
+    "neural3d:infer:cuda": "node scripts/neural3d-cuda-prepare-infer.mjs && python scripts/neural3d-cuda-infer.py && node scripts/neural3d-cuda-decode-infer.mjs",
+    "neural3d:gen": "node packages/neural3d/dist/cli/generate.mjs",
+    "neural3d:verify:web": "node scripts/verify-neural-web.mjs",
+    "neural3d:verify:remote": "node scripts/verify-neural-remote.mjs",
+    "neural3d:verify:vlm:interior": "node scripts/verify-remote-vision-interior.mjs",
+    "neural3d:eval:compare": "node scripts/eval-neural3d-compare.mjs",
+    "build:examples": "node scripts/build.mjs --examples",
+    "xiaomo:demo": "node scripts/build.mjs --xiaomo-example && node examples/xiaomo/dist/main.js",
+    "llm:chat:verify": "node scripts/verify-llm-chat.mjs",
+    "llm:two-tier:verify": "node scripts/verify-two-tier-llm.mjs",
+    "ddpdm:verify": "node scripts/verify-ddpdm.mjs",
+    "mocode:verify": "node scripts/verify-mocode.mjs",
+    "mocode:cli": "node scripts/mocode-cli.mjs",
+    "neural3d:ddpdm:verify": "node scripts/verify-neural3d-ddpdm.mjs",
+    "xiaomo:native:build": "node native/xiaomo-addon/build.mjs",
+    "xiaomo:native:diff": "node native/xiaomo-addon/diff-test.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "scene:data": "node scripts/build-scene-training-data.mjs",
+    "scene:train": "python training/train_scene_model.py",
+    "cc0:collect": "node scripts/collect-cc0-images.mjs",
+    "multimodal:train": "python training/train_multimodal_scene.py --base-model Qwen/Qwen2.5-VL-7B-Instruct",
+    "typecheck": "tsc -b --force && tsc -p tsconfig.tests.json",
+    "clean": "node scripts/build.mjs --clean",
+    "verify": "node scripts/verify-render.mjs",
+    "scene:smoke": "node scripts/run-template-scene.mjs",
+    "mocode-flow:train": "node scripts/train-mocode-flow.mjs",
+    "mocode-flow:infer": "node scripts/infer-mocode-flow.mjs",
+    "minigame:verify": "node scripts/verify-minigame.mjs",
+    "emberline:stress": "npx tsx examples/minigame-defense/tests/stress-sim.ts",
+    "train:matrix": "npx --no-install tsx scripts/matrix-unattended-train.ts",
+    "ops:random": "npx --no-install tsx scripts/random-multidim-ops.ts",
+    "gpu:status": "node scripts/set-browser-gpu.mjs status",
+    "gpu:high": "node scripts/set-browser-gpu.mjs high",
+    "gpu:low": "node scripts/set-browser-gpu.mjs low",
+    "gpu:auto": "node scripts/set-browser-gpu.mjs auto",
+    "blender:status": "node scripts/export-to-blender.mjs --status",
+    "blender:export": "node scripts/export-to-blender.mjs",
+    "blender:demo": "node scripts/export-to-blender.mjs --template=tpl-0001 --render",
+    "blender:suite": "node scripts/export-to-blender.mjs --legacy-keyword=总统套房 --render --views=hero,front,corner,top --width=1920 --height=1080 --samples=192 --out=output/blender/suite-complex",
+    "video:demo": "node scripts/build.mjs --video-example && node examples/video/dist/main.js",
+    "video:build": "node scripts/build.mjs --examples",
+    "sketch:verify": "node scripts/verify-sketch3d.mjs",
+    "camsketch:verify": "node scripts/verify-camsketch.mjs",
+    "https:proxy": "node scripts/https-proxy.mjs",
+    "site:build": "node scripts/build.mjs --examples",
+    "bench:compare": "node scripts/build.mjs --examples",
+    "miniprogram:verify": "node scripts/verify-miniprogram.mjs"
+  },
+  "build": {
+    "appId": "com.nova3d.desktop",
+    "productName": "Nova3D",
+    "artifactName": "Nova3D-${version}-portable.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "files": [
+      "desktop/build/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "**/xiaomo-core.exe"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/three": "^0.187.0",
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.25.0",
+    "three": "^0.187.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.0.0"
+  }
+}

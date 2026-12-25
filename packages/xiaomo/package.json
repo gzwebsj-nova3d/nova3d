@@ -1,0 +1,44 @@
+{
+  "name": "@nova3d/xiaomo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Node.js bridge for xiaomo tensor operators and CLI inference",
+  "type": "module",
+  "main": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/esm/index.js"
+    },
+    "./data": {
+      "types": "./dist/types/data/sceneSchema.d.ts",
+      "import": "./dist/esm/data/sceneSchema.js",
+      "default": "./dist/esm/data/sceneSchema.js"
+    },
+    "./operators": {
+      "types": "./dist/types/operators/index.d.ts",
+      "import": "./dist/esm/operators/index.js",
+      "default": "./dist/esm/operators/index.js"
+    },
+    "./native": {
+      "types": "./dist/types/clients/NativeXiaomoClient.d.ts",
+      "import": "./dist/esm/clients/NativeXiaomoClient.js",
+      "default": "./dist/esm/clients/NativeXiaomoClient.js"
+    },
+    "./spatial": {
+      "types": "./dist/types/spatial/entry.d.ts",
+      "import": "./dist/esm/spatial/entry.js",
+      "default": "./dist/esm/spatial/entry.js"
+    }
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "typecheck": "tsc -b"
+  }
+}

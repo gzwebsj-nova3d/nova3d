@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova3D vs Three.js · 同场景性能对照</title>
+<style>
+  :root{--bg:#141618;--ink:#f2f5f7;--muted:#9aa4ad;--dim:#6b757e;--line:#2c3238;--line-soft:#22272c;--win:#7fe3c0}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded","Microsoft YaHei",system-ui,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:38px 26px 60px}
+  .brand{display:flex;align-items:center;justify-content:center;gap:11px;margin-bottom:34px}
+  .brand img{width:40px;height:36px;object-fit:contain}
+  .brand .word{font-size:25px;font-weight:750;letter-spacing:-.04em}
+  h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;margin:0 0 8px;text-align:center}
+  .sub{color:var(--muted);text-align:center;font-size:14px;line-height:1.7;margin-bottom:26px}
+  .spec{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:26px}
+  .spec span{border:1px solid var(--line);border-radius:100px;padding:6px 13px;font-size:12px;color:var(--muted)}
+  canvas#bench-canvas{width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:16px;display:block}
+  #bench-status{text-align:center;color:var(--muted);font-size:13px;margin:20px 0}
+  #bench-result{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{padding:12px 16px;text-align:right;border-bottom:1px solid var(--line-soft)}
+  th:first-child,td:first-child{text-align:left;color:var(--muted)}
+  th{color:var(--dim);font-size:12px;letter-spacing:.06em}
+  td.win{color:var(--win);font-weight:700}
+  .note{color:var(--dim);font-size:12px;line-height:1.8;margin-top:24px;border-top:1px solid var(--line);padding-top:18px}
+  .reload{display:block;margin:0 auto;background:none;border:1.5px solid var(--ink);color:var(--ink);border-radius:100px;padding:10px 24px;font-size:13px;font-weight:600;cursor:pointer}
+  .reload:hover{background:var(--ink);color:var(--bg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><img src="./nova3d-logo-white.png" alt=""><span class="word">nova3d</span></div>
+  <h1>Nova3D vs Three.js</h1>
+  <p class="sub">同一浏览器、同一场景、同一帧数的性能对照<br>绿色为该项更优（初始化 / 建场景 / 帧耗时越低越好，FPS 越高越好）</p>
+  <div class="spec">
+    <span>600 盒子 + 3 高模球</span><span>共享几何与材质</span><span>150 帧连续渲染</span>
+    <span>1280×720</span><span>关闭抗锯齿</span><span>pixelRatio 1</span>
+  </div>
+  <canvas id="bench-canvas" width="1280" height="720"></canvas>
+  <div id="bench-status">准备中…</div>
+  <div id="bench-result"></div>
+  <button class="reload" onclick="location.reload()">重新跑一次</button>
+  <p class="note">
+    口径：两个引擎在同一台设备的同一浏览器实例中依次运行，共享 600 个盒子（10×10×6 网格）与 3 个 64×48 高模球，
+    每帧旋转全部网格，固定相机，关闭抗锯齿。首帧耗时含 shader 编译（冷缓存），因此数值偏高属正常。
+    「每帧 CPU」为 render 调用的 CPU 侧计时，比受垂直同步影响的平均帧时更能反映引擎开销差异。
+    该对照只覆盖基础绘制负载，不代表完整 PBR / 后处理 / 跨端场景的表现。
+  </p>
+</div>
+<script src="./bench-compare.js"></script>
+<script>window.addEventListener('load', () => window.runCompare?.());</script>
+</body>
+</html>

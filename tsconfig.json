@@ -1,0 +1,44 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/core"
+    },
+    {
+      "path": "./packages/platform"
+    },
+    {
+      "path": "./packages/renderer-webgl"
+    },
+    {
+      "path": "./packages/engine"
+    },
+    {
+      "path": "./packages/testing"
+    },
+    {
+      "path": "./packages/accel"
+    },
+    {
+      "path": "./packages/xiaomo"
+    },
+    {
+      "path": "./packages/video"
+    },
+    {
+      "path": "./packages/neural3d"
+    },
+    {
+      "path": "./packages/neural"
+    },
+    {
+      "path": "./packages/mocode-flow"
+    },
+    {
+      "path": "./examples"
+    },
+    {
+      "path": "./examples/xiaomo"
+    }
+  ]
+}

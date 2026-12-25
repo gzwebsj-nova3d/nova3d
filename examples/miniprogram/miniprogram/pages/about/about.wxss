@@ -1,0 +1,45 @@
+.page {
+  min-height: 100vh;
+  background: #141618;
+  padding: calc(env(safe-area-inset-top) + 40rpx) 36rpx calc(env(safe-area-inset-bottom) + 60rpx);
+  box-sizing: border-box;
+}
+.brand { display: flex; flex-direction: column; align-items: center; gap: 2rpx; }
+.brand-logo { width: 68rpx; height: 60rpx; }
+.brand-word { font-size: 30rpx; font-weight: 800; letter-spacing: -2rpx; color: #f2f5f7; }
+.back {
+  margin-top: 40rpx;
+  align-self: flex-start;
+  padding: 14rpx 26rpx;
+  border: 1rpx solid rgba(242,245,247,.24);
+  border-radius: 100rpx;
+  font-size: 22rpx;
+  color: #d6dcdf;
+}
+.hero { margin-top: 56rpx; }
+.kicker { font-size: 19rpx; letter-spacing: 2rpx; color: #6b757e; }
+.kicker .star, .sec-title .star { color: #f2f5f7; margin-right: 8rpx; }
+.title { margin-top: 16rpx; font-size: 56rpx; font-weight: 800; letter-spacing: -3rpx; color: #f2f5f7; line-height: 1.2; }
+.lead { margin-top: 20rpx; font-size: 25rpx; line-height: 1.85; color: #9aa4ad; }
+.plat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14rpx; margin-top: 46rpx; }
+.plat {
+  padding: 26rpx;
+  border: 1rpx solid #2c3238;
+  border-radius: 18rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+.plat-name { font-size: 28rpx; font-weight: 700; color: #f2f5f7; }
+.plat-desc { font-size: 21rpx; color: #6b757e; }
+.sec-title { margin-top: 60rpx; font-size: 30rpx; font-weight: 750; color: #f2f5f7; }
+.features { margin-top: 26rpx; display: flex; flex-direction: column; gap: 16rpx; }
+.card {
+  padding: 28rpx;
+  border: 1rpx solid #2c3238;
+  border-radius: 18rpx;
+}
+.card-num { font-size: 19rpx; letter-spacing: 2rpx; color: #6b757e; }
+.card-title { margin-top: 12rpx; font-size: 30rpx; font-weight: 750; color: #f2f5f7; }
+.card-desc { margin-top: 12rpx; font-size: 23rpx; line-height: 1.75; color: #9aa4ad; }
+.foot { margin-top: 60rpx; text-align: center; font-size: 20rpx; color: #4c586b; }

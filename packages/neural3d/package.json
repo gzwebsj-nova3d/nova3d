@@ -1,0 +1,23 @@
+{
+  "name": "@nova3d/neural3d",
+  "version": "0.1.0",
+  "description": "Nova3D 自研神经推理引擎：零第三方依赖的张量/autograd/训练/文生3D/图生3D/GLB 输出",
+  "type": "module",
+  "main": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/esm/index.js"
+    }
+  },
+  "files": ["dist", "weights"],
+  "sideEffects": false,
+  "scripts": {
+    "typecheck": "tsc -b",
+    "build": "node ../../scripts/build-neural3d.mjs",
+    "train:text": "node dist/cli/train-text.mjs",
+    "train:image": "node dist/cli/train-image.mjs"
+  }
+}

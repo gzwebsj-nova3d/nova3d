@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neural3D 浏览器 Demo — NBW 权重 + 图生3D + DDPDM worker</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: #0d0f13; color: #e6e8ee; display: flex; min-height: 100vh;
+    }
+    aside {
+      width: 340px; padding: 20px; background: #151821; border-right: 1px solid #232838;
+      display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
+    }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    h1 small { display: block; font-size: 11px; color: #8a93a8; font-weight: normal; margin-top: 4px; }
+    label { font-size: 12px; color: #9aa3b8; }
+    input[type="text"], input[type="file"] {
+      width: 100%; padding: 8px; background: #0d0f13; color: #e6e8ee;
+      border: 1px solid #2c3448; border-radius: 6px; font-size: 13px;
+    }
+    button {
+      padding: 10px 14px; border: 0; border-radius: 6px; font-size: 14px; cursor: pointer;
+      background: #4f7cff; color: white;
+    }
+    button:disabled { background: #2a3245; color: #6b7590; cursor: not-allowed; }
+    button.secondary { background: #2a3245; color: #c3cadb; }
+    .row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    main { flex: 1; display: flex; flex-direction: column; }
+    canvas { flex: 1; width: 100%; }
+    #log {
+      height: 160px; overflow-y: auto; background: #0a0c10; border-top: 1px solid #232838;
+      padding: 10px 14px; font: 12px/1.6 Consolas, monospace; color: #9fd49f;
+    }
+    .hint { font-size: 11px; color: #6b7590; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <aside>
+    <h1>Neural3D 推理引擎
+      <small>NBW 二进制权重 · 文生3D / 图生3D · DDPDM Web Worker · GLB 导出</small>
+    </h1>
+    <div>
+      <label for="prompt">文生3D 提示词</label>
+      <input type="text" id="prompt" value="一辆红色的小汽车" placeholder="例如：一辆红色的小汽车">
+    </div>
+    <button id="generate">🎨 文本生成 3D</button>
+    <hr style="border-color:#232838; width:100%">
+    <div>
+      <label for="image-file">图生3D 输入图（PNG，透明背景更佳）</label>
+      <input type="file" id="image-file" accept="image/png">
+    </div>
+    <button id="generate-image">🖼️ 图像生成 3D</button>
+    <hr style="border-color:#232838; width:100%">
+    <div class="row">
+      <input type="checkbox" id="ddpdm-on" checked>
+      <label for="ddpdm-on">启用 DDPDM 细化（worker 中执行）</label>
+    </div>
+    <hr style="border-color:#232838; width:100%">
+    <div>
+      <label for="weights-file">上传权重（.nbw / .json）</label>
+      <input type="file" id="weights-file" accept=".nbw,.json">
+    </div>
+    <p class="hint">
+      权重文件由仓库内 convert-weights.mjs 生成（Float32 或 Float16），
+      自动按 architecture 分派文生/图生模型。
+      每次生成会同时导出 GLB 文件供 Blender/three.js 查看效果。
+    </p>
+  </aside>
+  <main>
+    <canvas id="preview" width="960" height="600"></canvas>
+    <div id="log"></div>
+  </main>
+  <script src="/neural-demo.js"></script>
+</body>
+</html>

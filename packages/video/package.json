@@ -1,0 +1,23 @@
+{
+  "name": "@nova3d/video",
+  "version": "0.1.0",
+  "description": "Nova3D 视频引擎：脚本、导演、演员、道具、场景、走位、镜头、灯光、特效、剪辑、渲染与成片导出",
+  "type": "module",
+  "main": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/esm/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "typecheck": "tsc -b"
+  },
+  "module": "./dist/esm/index.js"
+}

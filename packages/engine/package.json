@@ -1,0 +1,28 @@
+{
+  "name": "@nova3d/engine",
+  "version": "0.1.0",
+  "description": "Nova3D 引擎门面：装配平台、渲染器、场景与世界，提供统一的生命周期",
+  "type": "module",
+  "main": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/esm/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "@nova3d/core": "0.1.0",
+    "@nova3d/platform": "0.1.0",
+    "@nova3d/renderer-webgl": "0.1.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -b"
+  },
+  "module": "./dist/esm/index.js"
+}

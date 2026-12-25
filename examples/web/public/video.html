@@ -1,0 +1,1296 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova3D · 视频引擎工作台</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:#16181c; --panel:#1e2126; --panel-2:#24282e;
+    --line:#33383f; --line-soft:#2a2e34;
+    --text:#d7dbe0; --muted:#8b929b; --faint:#5c636b;
+    --accent:#58c8d6; --accent-soft:rgba(88,200,214,.14);
+    --hot:#e0a95a; --danger:#e57373;
+    --radius:6px;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:13px/1.6 "Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  .mono { font-family:"JetBrains Mono","SF Mono",Consolas,monospace; }
+  header { padding:9px 20px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:18px; background:var(--panel); }
+  header h1 { font-size:14px; margin:0; letter-spacing:.18em; font-weight:700; }
+  header h1 span { color:var(--accent); }
+  header a { color:var(--muted); text-decoration:none; }
+  header a:hover { color:var(--accent); }
+  .brand-mark { width:24px; height:24px; flex:none; }
+  nav { display:flex; gap:6px; padding:10px 20px; border-bottom:1px solid var(--line); overflow-x:auto; }
+  #menubar nav { overflow: visible; }                       
+  nav button { background:transparent; color:var(--muted); border:1px solid transparent; border-radius:6px; padding:6px 11px; cursor:pointer; white-space:nowrap; }
+  nav button.active { background:#1c3338; color:#dce6ff; border-color:#2c5e66; }
+  .layout { display:grid; grid-template-columns:minmax(320px,1fr); gap:1px; padding:0; background:var(--line-soft); align-items:stretch; border-bottom:1px solid var(--line); }
+  .card { background:var(--panel); border:0; border-radius:0; padding:0; min-width:0; }
+  .card.span { grid-column:1 / -1; }
+  .card.monitor-card { padding:0; }
+  .card.monitor-card .monitor canvas { max-height:640px; border-radius:0; }
+  .card h2 { font-size:11px; margin:0; padding:10px 14px; color:var(--muted); letter-spacing:.14em; text-transform:uppercase; font-weight:600; border-bottom:1px solid var(--line-soft); }
+  .card > textarea, .card > .toolbar, .card > #video-timeline, .card > .model-count, .card > .model-list, .card > .model-pager { margin-left:14px; margin-right:14px; }
+  .card > textarea { margin-top:10px; }
+  .card > .model-count { display:block; padding-top:10px; }
+  .card > .model-list { margin-top:8px; }
+  .card > pre { padding:12px 14px; }
+  #out-script { min-height:180px; }
+  textarea { width:calc(100% - 28px); min-height:320px; resize:vertical; background:#14161a; color:var(--text); border:1px solid var(--line); border-radius:var(--radius); padding:10px; font:12px/1.6 Consolas,Monaco,monospace; }
+  canvas { width:100%; background:#14161a; border-radius:0; display:block; aspect-ratio:16/9; image-rendering:auto; }
+  canvas[hidden] { display:none; }
+  button.action.toggled { background:var(--accent-soft); border-color:rgba(88,200,214,.35); color:var(--accent); }
+  .toolbar { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; margin-bottom:12px; }
+  button.action { background:var(--panel-2); color:var(--muted); border:1px solid var(--line); border-radius:var(--radius); padding:6px 11px; cursor:pointer; font-size:12px; }
+  button.action:hover { background:#2b3037; color:var(--text); }
+  .page-arrow { display:inline-flex; align-items:center; justify-content:center; padding:0; width:28px; }
+  .page-arrow svg { display:block; }
+  button.action.primary { background:var(--accent-soft); color:var(--accent); border-color:rgba(88,200,214,.4); }
+  button.action.primary:hover { background:rgba(88,200,214,.22); }
+  button.action:disabled { opacity:.4; cursor:not-allowed; }
+  pre { margin:0; white-space:pre-wrap; word-break:break-word; font:11px/1.55 Consolas,Monaco,monospace; color:#c4cede; max-height:420px; overflow:auto; }
+  .panel { display:none; }
+  .panel.active { display:block; }
+  #video-timeline { margin-top:4px; }
+  .tl-tools { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px; }
+  .tl-tools button, .tl-tools select { background:var(--panel-2); color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:4px 9px; font-size:11px; cursor:pointer; }
+  .tl-tools button:hover { color:var(--text); }
+  .tl-tools button.primary, .tl-tools button.active { color:var(--accent); border-color:rgba(88,200,214,.4); background:var(--accent-soft); }
+  .tl-info { font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums; }
+  .tl-body { position:relative; user-select:none; touch-action:none; background:#14161a; border:1px solid var(--line-soft); border-radius:0; overflow:hidden; }
+  .tl-body.empty { min-height:48px; }
+  .tl-empty { padding:14px; font-size:11px; color:var(--faint); text-align:center; }
+  .tl-ruler { position:relative; height:20px; background:#1a1d22; border-bottom:1px solid var(--line-soft); font-size:9px; color:var(--faint); cursor:crosshair; }
+  .tl-tick { position:absolute; top:0; bottom:0; border-left:1px solid #33383f; padding:0 0 0 3px; line-height:20px; white-space:nowrap; pointer-events:none; }
+  .tl-track { position:relative; height:26px; border-bottom:1px solid var(--line-soft); }
+  .tl-track:last-child { border-bottom:0; }
+  .tl-track-label { position:absolute; left:4px; top:0; width:56px; font-size:9px; color:var(--faint); line-height:26px; pointer-events:none; z-index:2; }
+  .tl-clip { position:absolute; top:3px; bottom:3px; border-radius:3px; background:var(--accent-soft); border:1px solid rgba(88,200,214,.4); font-size:9px; padding:0 4px; line-height:18px; overflow:hidden; white-space:nowrap; cursor:grab; color:var(--accent); }
+  .tl-clip b { font-weight:600; }
+  .tl-clip:active { cursor:grabbing; }
+  .tl-clip.vfx { background:rgba(224,169,90,.14); border-color:rgba(224,169,90,.42); color:var(--hot); }
+  .tl-clip.title { background:rgba(129,199,132,.14); border-color:rgba(129,199,132,.42); color:#81c784; }
+  .tl-clip.audio { background:rgba(100,181,246,.14); border-color:rgba(100,181,246,.42); color:#64b5f6; }
+  .tl-clip.selected { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .tl-clip.disabled { opacity:.35; }
+  .tl-playhead { position:absolute; top:0; bottom:0; width:0; border-left:1px solid var(--hot); pointer-events:none; z-index:5; }
+  .tl-playhead::before { content:''; position:absolute; top:0; left:-4px; border:4px solid transparent; border-top-color:var(--hot); pointer-events:auto; cursor:ew-resize; }
+  .tl-frame-chip { position:absolute; top:1px; font-size:9px; line-height:14px; padding:0 4px; background:var(--hot); color:#14161c; border-radius:3px; transform:translateX(-50%); pointer-events:none; white-space:nowrap; z-index:6; }
+  .model-count { font-size:11px; color:var(--muted); white-space:nowrap; }
+  .model-list { max-height:220px; overflow:auto; border:1px solid var(--line-soft); border-radius:0; background:#14161a; }
+  .pick-section { padding:6px 14px; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); background:#1a1d22; border-bottom:1px solid var(--line-soft); position:sticky; top:0; }
+  .model-row-item { display:flex; justify-content:space-between; gap:8px; padding:6px 14px; font-size:11px; cursor:pointer; border-bottom:1px solid var(--line-soft); color:var(--muted); }
+  .model-row-item:last-child { border-bottom:0; }
+  .model-row-item:hover { background:var(--panel-2); color:var(--text); }
+  .model-row-item.selected { background:var(--accent-soft); color:var(--accent); box-shadow:inset 2px 0 0 var(--accent); }
+  .model-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .model-family { color:var(--faint); flex-shrink:0; font-size:10px; }
+  .model-row-item.selected .model-family { color:var(--accent); }
+  .model-pager { display:flex; gap:6px; align-items:center; justify-content:center; margin-top:8px; }
+  .model-pager .action { padding:4px 9px; font-size:11px; }
+  footer { padding:10px 20px 24px; color:var(--muted); }
+  #video-log { max-height:150px; overflow:auto; font:11px/1.5 Consolas,monospace; }
+  .warn { color:#ffc36b; } .error { color:var(--hot); }
+  .monitor { position:relative; background:#14161a; }
+  .monitor.split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .monitor-pane { position:relative; background:#14161a; min-width:0; }
+  .monitor-pane + .monitor-pane { border-left:1px solid var(--line); }
+  .pane-tag { position:absolute; top:10px; left:14px; z-index:16; font-size:10px; letter-spacing:.14em; color:var(--muted); pointer-events:none; user-select:none; }
+  #pane-video { display:flex; flex-direction:column; }
+  #video-pane-el { display:block; width:100%; height:auto; object-fit:contain; background:#000; max-height:420px; }
+  #video-pane-drop { flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; margin:12px; border:1px dashed rgba(120,130,142,.45); border-radius:6px; color:#8d97a3; font-size:12px; cursor:pointer; transition:background .15s,border-color .15s; text-align:center; }
+  #video-pane-drop:hover { border-color:#5a6473; color:#aeb8c4; }
+  #video-pane-drop.dragover { background:rgba(76,145,255,.08); border-color:var(--accent); color:#cfe0f5; }
+  #video-pane-drop .drop-hint { font-size:10px; color:#616b78; }
+  #video-pane-drop[hidden], .video-info[hidden], .video-edit[hidden] { display:none; }
+  .video-info { flex:0 0 auto; padding:8px 14px; border-top:1px solid var(--line-soft); font:11px/1.7 Consolas,monospace; color:#9aa4b1; white-space:pre-wrap; max-height:150px; overflow:auto; }
+  .video-edit { flex:0 0 auto; padding:8px 14px 14px; display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--line-soft); color:#9aa4b1; font-size:11px; overflow:auto; }
+  .video-edit .ve-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; }
+  .video-edit .ve-row > label { white-space:nowrap; }
+  .video-edit input[type=range] { flex:1 1 90px; min-width:70px; }
+  .video-edit output { min-width:46px; text-align:right; color:#dbe4ef; font-family:Consolas,monospace; }
+  .video-edit .ve-time { font-family:Consolas,monospace; color:#dbe4ef; min-width:104px; text-align:center; }
+  .video-edit select { background:#12171e; color:#c6d2e0; border:1px solid var(--line); border-radius:3px; font-size:11px; padding:2px 6px; }
+  .video-edit .ve-trim { font-family:Consolas,monospace; color:#dbe4ef; }
+  @media (max-width:860px) {
+    .monitor.split { grid-template-columns:minmax(0,1fr); }
+    .monitor-pane + .monitor-pane { border-left:0; border-top:1px solid var(--line); }
+  }
+  #hud {
+    position: absolute;
+    top: 10px; left: 10px;
+    padding: 4px 8px;
+    background: rgba(30,33,38,.85);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    user-select: none;
+    z-index: 20;
+  }
+  .view-corner { position:absolute; top:42px; left:16px; color:#aeb8c4; font-size:11px; letter-spacing:.12em; pointer-events:none; z-index:14; text-shadow:0 1px 3px #000, 0 0 6px #000; }
+  .view-corner b { color:#e2e8f0; font-weight:600; }
+  .view-status { position:absolute; bottom:8px; left:12px; right:12px; display:flex; flex-wrap:wrap; gap:16px; padding:3px 10px; background:rgba(20,22,26,.72); border:1px solid rgba(51,56,63,.7); border-radius:3px; color:#9aa4b1; font-size:11px; pointer-events:none; z-index:14; }
+  .view-status b { color:#dbe4ef; font-weight:600; }
+  .view-cube { position:absolute; top:12px; right:14px; width:56px; height:56px; pointer-events:none; z-index:14; }
+  .view-cube svg { stroke:var(--muted); fill:none; stroke-width:1; }
+  .view-cube .axis { stroke:var(--accent); }
+  .view-cube text { fill:var(--muted); font-size:8px; }
+  .view-cube text.axis-txt { fill:var(--accent); }
+  #quad-overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    pointer-events: none;
+    z-index: 15;
+  }
+  #quad-overlay.show { display: block; }
+  #quad-overlay::before,
+  #quad-overlay::after {
+    content: "";
+    position: absolute;
+    background: rgba(140, 160, 190, 0.55);
+  }
+  #quad-overlay::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+  #quad-overlay::after { top: 50%; left: 0; right: 0; height: 1px; }
+  #quad-overlay .quad-cell {
+    position: absolute;
+    width: 50%;
+    height: 50%;
+    box-sizing: border-box;
+    border: 0;
+  }
+  #quad-overlay .quad-cell[data-pane="top"] { left: 0; top: 0; }
+  #quad-overlay .quad-cell[data-pane="main"] { left: 50%; top: 0; }
+  #quad-overlay .quad-cell[data-pane="front"] { left: 0; top: 50%; }
+  #quad-overlay .quad-cell[data-pane="left"] { left: 50%; top: 50%; }
+  #quad-overlay .quad-cell.active {
+    border: 2px solid rgba(93, 143, 255, 0.92);
+    box-shadow: inset 0 0 14px rgba(93, 143, 255, 0.3);
+  }
+  @media (max-width: 1180px) {
+    .layout { grid-template-columns: minmax(0,1fr); }
+    .card { min-width: 0; }
+    textarea { min-height: 200px; }
+  }
+  body { padding-top: 0; padding-right: 288px; }
+  #menubar {
+    position: fixed;
+    top: 0; right: 232px; bottom: 0;
+    width: 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #1e2126;
+    border-left: 1px solid #33383f;
+    z-index: 60;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #menubar .app-title {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 0 8px;
+    margin: 0 0 6px;
+    border-bottom: 1px solid #33383f;
+  }
+  #menubar .app-title img.brand-logo {
+    height: 34px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+  }
+  #menubar .app-title span { display: none; }
+  #menubar .menus { display: flex; flex-direction: column; align-items: stretch; flex: 1; min-height: 0; }
+  #menubar .menu { position: relative; display: flex; align-items: center; justify-content: center; flex: none; height: 44px; }
+  #menubar .menu-btn {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #8b929b;
+    font: inherit;
+    cursor: pointer;
+  }
+  #menubar .menu-btn .mi { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  #menubar .menu-btn .ml { display: none; }
+  #menubar .menu-btn:hover { background: #2a2e34; color: #eef4ff; }
+  #menubar .menu.open .menu-btn { background: #2a2e34; color: #fff; box-shadow: inset -2px 0 0 #58c8d6; }
+  #menubar .menu-panel {
+    display: none;
+    position: fixed;
+    top: 12px;
+    right: 300px;
+    color: #cfdae8;
+    font-size: 11px;
+    width: 340px;
+    max-width: calc(100vw - 320px);
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    padding: 0 12px 10px;
+    background: rgba(30, 33, 38, 0.82);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    backdrop-filter: blur(14px) saturate(120%);
+    border: 1px solid rgba(120, 140, 165, 0.34);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    z-index: 61;
+  }
+  #menubar .menu.open .menu-panel { display: block; }
+  #menubar .menu-panel .menu-desc {
+    padding: 9px 0;
+    color: #76828f;
+    font-size: 11px;
+    line-height: 1.55;
+    border-bottom: 1px solid #2a2e34;
+  }
+  #menubar .menu-panel details { margin: 0; padding: 0; border: 0; border-bottom: 1px solid #2a2e34; background: transparent; }
+  #menubar .menu-panel details:last-child { border-bottom: 0; }
+  #menubar .menu-panel summary {
+    padding: 9px 0;
+    color: #8f9aa9;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    user-select: none;
+  }
+  #menubar .menu-panel details[open] > summary { padding-bottom: 7px; }
+  #menubar .menu-panel > :last-child,
+  #menubar .menu-panel details > :last-child { margin-bottom: 0; }
+  #generate-form { display: flex; gap: 8px; margin: 10px 0; }
+  .model-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; color: #8f9aa9; font-size: 11px; }
+  .model-row > label:not(.field-help) { flex: none; }
+  #menubar .menu-panel input:not([type="checkbox"]):not([type="range"]):not([type="file"]),
+  #menubar .menu-panel select {
+    width: 100%; height: 28px; padding: 0 8px;
+    border: 1px solid #313945; border-radius: 3px; outline: none;
+    background: #12161b; color: #e3eaf4; font: inherit; font-size: 12px;
+  }
+  #menubar .menu-panel input:focus, #menubar .menu-panel select:focus { border-color: #58c8d6; }
+  #menubar .menu-panel .model-row select { flex: 1; width: auto; min-width: 0; }
+  #menubar .menu-panel input[type="file"] { width: 100%; color: #8f9aa9; font-size: 11px; }
+  #menubar .menu-panel input[type="checkbox"] { margin: 0 6px 0 0; accent-color: #58c8d6; }
+  #menubar .menu-panel textarea {
+    width: 100%; min-height: 210px; padding: 8px;
+    border: 1px solid #313945; border-radius: 3px; outline: none;
+    background: #0e1319; color: #d7e3f2;
+    font-family: Consolas, "Courier New", monospace; font-size: 11px; line-height: 1.55;
+    resize: vertical;
+  }
+  #menubar .menu-panel textarea:focus { border-color: #58c8d6; }
+  #code-status { margin: 0; white-space: pre-wrap; }
+  #code-status.error { color: #ff7d7d; }
+  .material-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .material-swatch {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 6px 3px; border: 1px solid #33383f; border-radius: 4px;
+    background: #151b23; color: #c7d2df; font-size: 10px; cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .material-swatch:hover { border-color: #58c8d6; }
+  .material-swatch.active { border-color: #58c8d6; background: #173034; }
+  .material-dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25); }
+  .material-value { color: #6b7684; font-size: 10px; margin-left: 4px; }
+  .mini-btn.active { border-color: #58c8d6; color: #d4f2f5; background: #173034; }
+  #load-model {
+    height: 28px; padding: 0 12px; border: 1px solid #313945; border-radius: 3px;
+    background: #232a33; color: #dfe8f5; font: inherit; font-size: 12px; cursor: pointer;
+  }
+  #load-model:hover { background: #2a323d; }
+  #load-model:disabled { opacity: 0.5; cursor: wait; }
+  #concept-preview, #reverse-preview {
+    display: block; width: 100%; margin: 8px 0 10px;
+    border: 1px solid #33383f; background: #0b0f14;
+  }
+  #concept-preview[hidden], #reverse-preview[hidden] { display: none; }
+  .field-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0 0 10px; }
+  .field-grid label { display: grid; gap: 4px; color: #8f9aa9; font-size: 11px; }
+  .field-grid label.model-row { display: flex; align-items: center; gap: 8px; }
+  .field-help { color: #68737f; font-size: 11px; line-height: 1.55; }
+  .lighting-panel { display: block; }
+  .range-row {
+    display: grid; grid-template-columns: 64px minmax(0, 1fr) 34px;
+    align-items: center; gap: 8px; margin: 7px 0; color: #8f9aa9; font-size: 11px;
+  }
+  .range-row input { width: 100%; accent-color: #58c8d6; }
+  .range-row output { color: #b8e8ee; text-align: right; font-variant-numeric: tabular-nums; }
+  #prompt {
+    flex: 1; min-width: 0; height: 30px; padding: 0 9px;
+    border: 1px solid #313945; border-radius: 3px; outline: none;
+    background: #12161b; color: #e3eaf4; font: inherit; font-size: 12px;
+  }
+  #prompt:focus { border-color: #58c8d6; }
+  #generate {
+    height: 30px; padding: 0 12px; border: 0; border-radius: 3px;
+    background: #58c8d6; color: #fff; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  #generate:hover { background: #7adde8; }
+  #generate:disabled { opacity: 0.5; cursor: wait; }
+  #generation-status {
+    margin: 0 0 10px; padding-top: 9px; border-top: 1px solid #2a2e34;
+    color: #8f9aa9; font-size: 11px; line-height: 1.6;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  #generation-status strong { color: #b8e8ee; font-weight: 600; }
+  #generation-status .error { color: #ff9aa6; }
+  #model-download {
+    display: inline-block; margin: 0 0 10px; color: #7adde8; font-size: 11px;
+    text-decoration: underline; background: none; border: 0; padding: 0;
+  }
+  #model-download[hidden] { display: none; }
+  .mini-btn {
+    height: 24px; padding: 0 8px; border: 1px solid #313945; border-radius: 3px;
+    background: #20262e; color: #cfdae8; font: inherit; font-size: 11px; cursor: pointer;
+    text-decoration: none; white-space: nowrap;
+  }
+  .mini-btn:hover { background: #262e38; }
+  .mini-btn:disabled { opacity: 0.5; cursor: wait; }
+  .mini-btn.danger { border-color: #4a2b31; background: #26191c; color: #ffb3bb; }
+  .compose-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; }
+  .gallery-row { display: flex; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px solid #242a32; font-size: 11px; }
+  .gallery-row:last-child { border-bottom: 0; }
+  .gallery-row .g-kind { flex: none; padding: 0 5px; border-radius: 2px; background: #1e3034; color: #7adde8; font-size: 10px; }
+  .gallery-row .g-kind.page { background: #1f2c24; color: #9fd8ae; }
+  .gallery-row .g-kind.image { background: #2e2a1f; color: #ecc98f; }
+  .gallery-row .g-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #c7d3e6; }
+  .gallery-row .g-meta { flex: none; color: #68737f; font-size: 10px; }
+  .compose-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px 50px auto;
+    gap: 4px; align-items: center; padding: 5px 0; border-bottom: 1px solid #242a32; font-size: 11px;
+  }
+  .compose-row:last-child { border-bottom: 0; }
+  .compose-row .c-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #c7d3e6; }
+  .compose-row input {
+    width: 100%; height: 24px; padding: 0 5px;
+    border: 1px solid #313945; border-radius: 3px; outline: none;
+    background: #12161b; color: #e3eaf4; font: inherit; font-size: 11px;
+  }
+  .compose-row input:focus { border-color: #58c8d6; }
+  .compose-head { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px 50px auto; gap: 4px; color: #68737f; font-size: 10px; }
+  #menubar .menu-panel #compose-export-format { height: 24px; width: auto; padding: 0 6px; font-size: 11px; }
+  #scene-list { max-height: 260px; overflow-y: auto; padding: 4px 0; }
+  #scene-list .scene-item { display: flex; align-items: center; gap: 7px; padding: 5px 8px; cursor: pointer; border-radius: 4px; }
+  #scene-list .scene-item:hover { background: #2a2e34; }
+  #scene-list .scene-item.selected { background: #1d3f45; }
+  #scene-list .scene-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #cfdae8; font-size: 11px; }
+  #scene-list .scene-version { flex: none; color: #68737f; font-size: 10px; }
+  #scene-list .scene-empty { padding: 10px; color: #68737f; font-size: 11px; }
+  .scene-pager { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .scene-pager .mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  #layers {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: 232px;
+    display: flex;
+    flex-direction: column;
+    background: #1e2126;
+    border-left: 1px solid #33383f;
+    color: #8b929b;
+    font-size: 11px;
+    z-index: 50;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #layers .layers-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; border-bottom: 1px solid var(--line-soft);
+    color: var(--muted); font-size: 11px; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase;
+  }
+  #layer-list { flex: 1; overflow-y: auto; padding: 4px 0; }
+  #layer-list .layer-row { display: flex; align-items: center; gap: 7px; padding: 5px 10px; cursor: pointer; }
+  #layer-list .layer-row:hover { background: #2a2e34; }
+  #layer-list .layer-row.selected { background: #1d3f45; }
+  #layer-list .layer-row input[type="checkbox"] { margin: 0; accent-color: #58c8d6; }
+  #layer-list .layer-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #layer-list .layer-meta { flex: none; color: #68737f; font-size: 10px; }
+  #layer-list .layer-rename {
+    flex: 1; min-width: 0; height: 20px; padding: 0 5px;
+    border: 1px solid #58c8d6; border-radius: 2px; outline: none;
+    background: #12161b; color: #e3eaf4; font: inherit; font-size: 11px;
+  }
+  #layers-empty { padding: 12px 10px; color: #68737f; }
+  #layers .layers-foot { padding: 8px 10px; border-top: 1px solid #2a2e34; }
+  #layers .layers-foot .mini-btn { width: 100%; height: 26px; }
+  #material-window {
+    position: fixed; right: 244px; bottom: 44px; width: 236px;
+    background: #1e2126; border: 1px solid #33383f;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    z-index: 58; user-select: none; -webkit-user-select: none;
+  }
+  #material-window[hidden] { display: none; }
+  #material-window .mat-head {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 26px; padding: 0 4px 0 10px; border-bottom: 1px solid #2a2e34; cursor: move;
+  }
+  #material-window .mat-title { color: #8f9aa9; font-size: 11px; letter-spacing: 0.06em; }
+  #material-window .mat-close {
+    width: 20px; height: 20px; padding: 0; border: 0; background: transparent;
+    color: #8f9aa9; font-size: 14px; line-height: 1; cursor: pointer;
+  }
+  #material-window .mat-close:hover { color: #fff; }
+  #material-preview { display: block; width: 100%; height: 126px; background: #14181e; }
+  #material-window .mat-body { padding: 4px 10px 9px; }
+  .mat-row { display: flex; align-items: center; gap: 6px; margin: 5px 0; }
+  .mat-row > label { flex: none; width: 52px; color: #8f9aa9; font-size: 11px; }
+  .mat-row input[type="range"] { flex: 1; min-width: 0; accent-color: #58c8d6; }
+  .mat-row input[type="color"] { width: 30px; height: 20px; padding: 0; border: 1px solid #313945; border-radius: 3px; background: #12161b; }
+  .mat-row output { flex: none; width: 30px; text-align: right; color: #b8e8ee; font-size: 10px; font-variant-numeric: tabular-nums; }
+  #view-tools {
+    position: absolute;
+    bottom: 44px; left: 10px;
+    display: none;
+    gap: 4px;
+    padding: 4px;
+    background: #1e2126;
+    border: 1px solid #33383f;
+    border-radius: 3px;
+    z-index: 30;
+  }
+  #view-tools.show { display: flex; }
+  #view-tools button {
+    padding: 4px 8px; border: 1px solid #313945; border-radius: 3px;
+    background: #20262e; color: #cfdae8; font: inherit; font-size: 11px; cursor: pointer;
+  }
+  #view-tools button:hover { background: #262e38; }
+  #view-tools button.active { border-color: #58c8d6; background: #1d3f45; color: #fff; }
+  #lens-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.82) 100%);
+    transition: opacity 0.18s ease;
+  }
+  .radial-menu {
+    position: fixed; width: 380px; height: 380px; z-index: 300;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.28));
+  }
+  .radial-menu.open { pointer-events: auto; }
+  .radial-ring {
+    position: absolute; left: 50%; top: 50%; border-radius: 50%;
+    pointer-events: none; opacity: 0;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.25s ease;
+  }
+  .radial-ring-outer {
+    width: 322px; height: 322px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    background: repeating-conic-gradient(rgba(255, 255, 255, 0.3) 0deg 2deg, transparent 2deg 12deg);
+    -webkit-mask: radial-gradient(circle, transparent 61%, #000 62% 66%, transparent 67%);
+    mask: radial-gradient(circle, transparent 61%, #000 62% 66%, transparent 67%);
+    animation: radial-spin 18s linear infinite;
+  }
+  .radial-ring-inner {
+    width: 236px; height: 236px;
+    border: 1px dashed rgba(255, 255, 255, 0.4);
+    animation: radial-spin-reverse 26s linear infinite;
+  }
+  .radial-menu.open .radial-ring { opacity: 1; }
+  .radial-hub {
+    position: absolute; left: 50%; top: 50%;
+    width: 84px; height: 84px; margin: -42px 0 0 -42px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    background: rgba(0, 0, 0, 0.62);
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.35), inset 0 0 18px rgba(255, 255, 255, 0.28);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    opacity: 0; transform: scale(0.4);
+    transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .radial-menu.open .radial-hub { opacity: 1; transform: scale(1); }
+  .radial-hub strong { font-size: 13px; letter-spacing: 0.18em; color: #ffffff; font-weight: 600; }
+  .radial-hub span { font-size: 8px; letter-spacing: 0.3em; color: rgba(255, 255, 255, 0.65); }
+  .radial-item {
+    position: absolute; left: 50%; top: 50%;
+    width: 58px; height: 58px; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: rgba(0, 0, 0, 0.62);
+    color: #ffffff; font: inherit; font-size: 11px; letter-spacing: 0.06em;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;
+    opacity: 0;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15), 0 0 12px rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(0.2);
+    transition:
+      opacity 0.2s ease,
+      transform 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.2),
+      border-color 0.15s ease,
+      box-shadow 0.15s ease,
+      background 0.15s ease;
+    pointer-events: auto;
+  }
+  .radial-menu.open .radial-item {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(1);
+  }
+  .radial-layer { position: absolute; inset: 0; pointer-events: none; }
+  .radial-layer .radial-item { pointer-events: auto; }
+  .radial-menu.sub-open .radial-primary .radial-item {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(0.3);
+    pointer-events: none;
+  }
+  .radial-menu .radial-sub .radial-item {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(0.25);
+    pointer-events: none;
+  }
+  .radial-menu.open.sub-open .radial-sub .radial-item {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(1);
+    pointer-events: auto;
+  }
+  .radial-menu.sub-open .radial-hub {
+    cursor: pointer;
+    border-color: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.6), inset 0 0 18px rgba(255, 255, 255, 0.35);
+  }
+  .radial-menu.sub-open .radial-hub span { color: #ffffff; }
+  .radial-item:hover {
+    border-color: rgba(255, 255, 255, 1);
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.82);
+    box-shadow: 0 0 16px rgba(255, 255, 255, 0.55), inset 0 0 12px rgba(255, 255, 255, 0.35);
+  }
+  .radial-item:active { transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(0.94); }
+  @keyframes radial-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  @keyframes radial-spin-reverse { to { transform: translate(-50%, -50%) rotate(-360deg); } }
+  .gpu-menu-fix {
+    padding: 9px 11px; background: #2a2416; border: 1px solid #6b5a2c;
+    border-radius: 6px; color: #f0b866; font-size: 11px; line-height: 1.6;
+  }
+  .gpu-menu-fix code { color: #8fd6b4; font-family: ui-monospace, Menlo, Consolas, monospace; user-select: all; }
+  ::-webkit-scrollbar { width:8px; height:8px; }
+  ::-webkit-scrollbar-thumb { background:var(--line); border-radius:4px; }
+  ::-webkit-scrollbar-thumb:hover { background:#414850; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  @media (max-width: 1180px) {
+    body { padding-right: 56px; }
+    #menubar .menu-panel { max-width: calc(100vw - 72px); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 2 L21 7 V17 L12 22 L3 17 V7 Z" fill="none" stroke="#58c8d6" stroke-width="1.3"/>
+    <path d="M12 2 V12 M12 12 L21 7 M12 12 L3 7 M12 12 V22" fill="none" stroke="#58c8d6" stroke-width="1"/>
+  </svg>
+  <h1>NOVA<span>3D</span></h1>
+  <a href="./index.html">3D 场景</a>
+  <a href="./game.html">游戏</a>
+  <span id="video-status">就绪</span>
+</header>
+<header id="menubar">
+  <div class="app-title"><img class="brand-logo" src="./nova3d-logo.svg" alt="Nova3D" /><span>功能面板</span></div>
+  <nav class="menus">
+    <div class="menu">
+      <button type="button" class="menu-btn"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l6-7 4 4 3-3 5 6 M3 21h18 M15 4h4v4"/></svg><span class="ml">场景</span></button>
+      <div class="menu-panel">
+        <details id="scene-settings" open>
+          <summary>场景管理</summary>
+          <div class="model-row" style="margin:0">
+            <input id="scene-search" type="search" placeholder="搜索模板：街景 / 城堡 / 机器人…" aria-label="搜索场景模板" />
+            <span id="scene-count" class="field-help"></span>
+          </div>
+          <div id="scene-list"></div>
+          <div class="scene-pager">
+            <button id="scene-prev" type="button" class="mini-btn page-arrow" title="上一页" aria-label="上一页"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <span id="scene-page" class="field-help">1 / 1</span>
+            <button id="scene-next" type="button" class="mini-btn page-arrow" title="下一页" aria-label="下一页"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+          <div class="field-help">内置 1000 个场景模板：点击行选中，双击或按「加载」上屏到视频舞台。</div>
+          <button id="scene-load" type="button" class="mini-btn">加载场景</button>
+          <div class="model-row" style="margin:6px 0 0">
+            <label class="field-help" style="display:flex;align-items:center;gap:6px">
+              <input id="camera-motion-toggle" type="checkbox" checked /> 启用镜头运镜
+            </label>
+            <select id="camera-motion-mode" aria-label="镜头运动模式">
+              <option value="auto">跟随场景</option>
+              <option value="static">静止</option>
+              <option value="orbit">环绕</option>
+              <option value="dolly">推进</option>
+              <option value="crane">升降</option>
+              <option value="sway">摇摆</option>
+            </select>
+          </div>
+          <div class="field-help">运镜让舞台自动环绕/推进；鼠标拖拽可随时接管镜头。</div>
+          <button id="scene-clear" type="button" class="mini-btn danger">清空所有场景</button>
+        </details>
+      </div>
+    </div>
+    <div class="menu">
+      <button type="button" class="menu-btn"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z M18 3v3 M16.5 4.5h3"/></svg><span class="ml">生成</span></button>
+      <div class="menu-panel">
+        <div class="field-help menu-desc">输入关键字 → 大模型推理形状清单 → 小默算子网络 → 视频舞台实时生成模型</div>
+        <div class="model-row">
+          <label for="model-provider">生成模型</label>
+          <select id="model-provider">
+            <option value="local">本地 Qwen 形状清单</option>
+            <option value="remote">远程大模型</option>
+            <option value="concept">3D LoRA 概念图</option>
+          </select>
+        </div>
+        <form id="generate-form">
+          <input id="prompt" value="森林小屋" maxlength="2047" placeholder="输入关键字，如：蒸汽朋克机械水母" autocomplete="off" />
+          <button id="generate" type="submit">推理生成模型</button>
+        </form>
+        <div class="field-help">推荐关键字：街道 / 街景 / 城市 使用结构化街景模板；坦克 / 装甲车 使用结构化坦克模板。其他关键字调用所选大模型推理形状清单。</div>
+        <details id="image-reverse-settings">
+          <summary>图片生成 3D 模型（Xiaomo 管线 + TripoSR 网格）</summary>
+          <div class="field-grid">
+            <label>参考图片（PNG / JPEG / WebP）
+              <input id="reverse-image-file" type="file" accept="image/png,image/jpeg,image/webp" />
+            </label>
+            <label>视觉模型 ID（可选）
+              <input id="reverse-vision-model" type="text" placeholder="留空沿用「模型」菜单的远程模型" autocomplete="off" />
+            </label>
+            <label class="model-row" style="margin:0;justify-content:flex-start">
+              <input id="reverse-local-vision" type="checkbox" checked /> 使用本地 MiniCPM-V 识图（无需远程配置）
+            </label>
+            <img id="reverse-preview" alt="待识别的参考图片" hidden />
+            <button id="reverse-generate" type="button" class="mini-btn">识别图片并生成 3D 模型</button>
+            <label>文生图模型 ID
+              <input id="t2i-model" type="text" value="doubao-seedream-5-0-flash" placeholder="远程平台的图片模型 ID（OpenAI 兼容 /images/generations）" autocomplete="off" />
+            </label>
+            <label>文生图提示词
+              <input id="t2i-prompt" type="text" maxlength="2047" placeholder="例如：一只卡通风格的橙色小狐狸，全身立绘，纯白背景，柔软打光" autocomplete="off" />
+            </label>
+            <button id="t2i-generate" type="button" class="mini-btn" title="调用「模型」菜单远程平台的图片生成接口（如词易的 doubao-seedream），按提示词产出参考图，再自动走识图→3D 模型管线">文生图并生成 3D 模型</button>
+            <label>3D 网格生成方式
+              <select id="mesh3d-provider">
+                <option value="tripo">云端 Tripo（高精度 + PBR 纹理，需 Tripo API Key）</option>
+                <option value="hunyuan">腾讯混元 3D（专业版，需腾讯云 TokenHub API Key）</option>
+                <option value="local">本地 TripoSR（免费，粗糙）</option>
+              </select>
+            </label>
+            <label>Tripo API Key（仅存页面内存）
+              <input id="tripo-api-key" type="password" placeholder="tsk_...（在 tripo3d.ai 创建）" autocomplete="off" />
+            </label>
+            <label>Tripo 模型
+              <input id="tripo-model" type="text" value="v3.5-20261108" placeholder="v3.5-20261108 / P1-20260311 / P2-20260801" autocomplete="off" />
+            </label>
+            <label>腾讯混元 API Key（仅存页面内存）
+              <input id="hunyuan-api-key" type="password" placeholder="sk-...（在腾讯云混元 API KEY 页创建）" autocomplete="off" />
+            </label>
+            <label>腾讯混元模型
+              <input id="hunyuan-model" type="text" value="hy-3d-3.1" placeholder="hy-3d-3.1 / hy-3d-3.0" autocomplete="off" />
+            </label>
+            <div class="field-help">一次点击完成：服务端自动托管 TripoSR 重建网格，再按 Xiaomo 场景计划统一渲染到视频舞台。没有现成图片时，可先填提示词用远程平台文生图。云端 Tripo 会返回带 PBR 纹理的高精度 GLB，模型大约需 20-90 秒且消耗 Tripo 余额；腾讯混元 3D（专业版）同样返回带纹理的 GLB，按腾讯云积分计费。</div>
+          </div>
+        </details>
+        <div id="generation-status">正在启动算子网络…</div>
+        <a id="model-download" hidden download>下载生成的 GLB 模型</a>
+      </div>
+    </div>
+    <div class="menu">
+      <button type="button" class="menu-btn"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.5 4.75v9.5L12 21.5 3.5 16.75v-9.5z M12 12l8.5-4.75M12 12L3.5 7.25M12 12v9.5"/></svg><span class="ml">模型</span></button>
+      <div class="menu-panel">
+        <details id="remote-settings" open>
+          <summary>远程模型配置</summary>
+          <div class="field-grid">
+            <label>Base URL
+              <input id="remote-url" type="url" placeholder="https://服务商地址/v1" autocomplete="off" />
+            </label>
+            <label>模型 ID
+              <input id="remote-model" type="text" list="remote-model-list" placeholder="服务商提供的模型 ID" autocomplete="off" />
+            </label>
+            <label>API Key
+              <input id="remote-api-key" type="password" placeholder="仅保存在当前页面内存" autocomplete="off" />
+            </label>
+            <label>超时（毫秒）
+              <input id="remote-timeout" type="number" min="1000" max="1800000" step="1000" value="240000" />
+            </label>
+            <div class="field-actions">
+              <button id="remote-tokease-preset" type="button" class="mini-btn" title="一键填入词易（tokease.cn）聚合平台：Base URL https://tokease.cn/v1 与默认文本模型 deepseek-v4.1-flash-1017，填入 API Key 后即可推理生成 3D 场景">词易 tokease 预设</button>
+              <button id="remote-fetch-models" type="button" class="mini-btn" title="按当前 Base URL 与 API Key 调用 /v1/models 拉取可用模型列表，点击「模型 ID」输入框即可从下拉列表选择">拉取模型列表</button>
+            </div>
+            <div class="field-help">与首页共用同一份配置（本机浏览器保存）；全部留空时使用服务端环境变量。接入词易等 OpenAI 兼容聚合平台时，点击「词易 tokease 预设」并粘贴 API Key。</div>
+          </div>
+          <datalist id="remote-model-list"></datalist>
+        </details>
+      </div>
+    </div>
+    <div class="menu">
+      <button type="button" class="menu-btn"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17v13h-17z M7 15l3.5-4.5 3 3.5 2.5-3 3 4"/></svg><span class="ml">概念图</span></button>
+      <div class="menu-panel">
+        <details id="concept-settings" open>
+          <summary>3D LoRA 概念图配置</summary>
+          <div class="field-grid">
+            <label>ComfyUI Base URL
+              <input id="concept-url" type="url" placeholder="http://127.0.0.1:8188" autocomplete="off" />
+            </label>
+            <label>LoRA 文件名
+              <input id="concept-lora" type="text" value="Qwen-Image-2.1-3D-lora_c2-st1000.safetensors" autocomplete="off" />
+            </label>
+            <label>LoRA 强度
+              <input id="concept-strength" type="number" min="0" max="2" step="0.1" value="0.9" />
+            </label>
+            <label>采样步数
+              <input id="concept-steps" type="number" min="1" max="100" step="1" value="25" />
+            </label>
+            <div class="field-help">该 LoRA 生成 3D 风格概念图，不直接输出网格；页面同时用同一关键词构造可交互 3D 场景。</div>
+            <img id="concept-preview" alt="3D LoRA 生成的概念图" hidden />
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="menu">
+      <button type="button" class="menu-btn"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11 M8 10l4 4 4-4 M4 17v3h16v-3"/></svg><span class="ml">导入</span></button>
+      <div class="menu-panel">
+        <details id="model-settings" open>
+          <summary>GLB / GLTF 模型导入（可选）</summary>
+          <div class="field-grid">
+            <label>本地模型文件（推荐 GLB）
+              <input id="model-file" type="file" accept=".glb,.gltf" />
+            </label>
+            <label>或模型 URL
+              <input id="model-url" type="url" placeholder="http://地址/model.glb" autocomplete="off" />
+            </label>
+            <button id="load-model" type="button">加载模型</button>
+            <label class="model-row" style="margin:0;justify-content:flex-start">
+              <input id="model-rotate" type="checkbox" checked /> 缓慢旋转展示
+            </label>
+            <div class="field-help">支持 glTF 2.0 网格、PBR 材质和贴图。模型上屏到视频舞台，舞台物件自动让位。</div>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="menu">
+      <button type="button" class="menu-btn"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg><span class="ml">作品</span></button>
+      <div class="menu-panel">
+        <details id="gallery-settings">
+          <summary>作品库（本次生成的模型 / 页面 / 图片）</summary>
+          <div class="field-grid">
+            <div class="model-row" style="margin:0">
+              <button id="gallery-refresh" type="button" class="mini-btn">刷新列表</button>
+              <span id="gallery-count" class="field-help"></span>
+            </div>
+            <div id="gallery-list"></div>
+            <div class="field-help">「加载」单模型上屏；「+组合」加入下方多模型组装；「删」直接删除文件，不可恢复。</div>
+          </div>
+        </details>
+        <details id="compose-settings" open>
+          <summary>多模型组装（位置 / 缩放）</summary>
+          <div class="field-grid">
+            <div class="compose-head"><span>作品</span><span>X</span><span>Z</span><span>缩放</span><span></span></div>
+            <div id="compose-list"></div>
+            <div class="compose-actions">
+              <button id="compose-export" type="button" class="mini-btn">导出场景 GLB</button>
+              <select id="compose-export-format">
+                <option value="glb">GLB</option>
+                <option value="obj">OBJ（SketchUp/3ds Max）</option>
+                <option value="stl">STL（3D 打印）</option>
+                <option value="dae">DAE（SketchUp 原生）</option>
+              </select>
+              <button id="compose-clear" type="button" class="mini-btn danger">清空组合</button>
+            </div>
+            <div class="field-help">从作品库「+组合」加入多件作品，同场景摆放并各自调整位置与缩放；导出生成含全部模型的标准 GLB。</div>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="menu">
+      <button type="button" class="menu-btn"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h17v17h-17z M3.5 9.17h17 M3.5 14.83h17 M9.17 3.5v17 M14.83 3.5v17"/></svg><span class="ml">网格</span></button>
+      <div class="menu-panel">
+        <details id="meshedit-settings" open>
+          <summary>网格编辑器（点 / 线 / 面）</summary>
+          <div class="field-grid">
+            <div class="model-row" style="margin:0">
+              <button id="meshedit-toggle" type="button" class="mini-btn">进入编辑模式</button>
+              <span id="meshedit-state" class="field-help"></span>
+            </div>
+            <div class="model-row" style="margin:0;gap:6px">
+              <label class="field-help" style="margin:0">选择：</label>
+              <button id="meshedit-mode-vertex" type="button" class="mini-btn">点</button>
+              <button id="meshedit-mode-edge" type="button" class="mini-btn">线</button>
+              <button id="meshedit-mode-face" type="button" class="mini-btn active">面</button>
+              <button id="meshedit-mode-object" type="button" class="mini-btn">对象</button>
+            </div>
+            <div class="compose-actions">
+              <button id="meshedit-extrude" type="button" class="mini-btn">挤出</button>
+              <button id="meshedit-subdivide" type="button" class="mini-btn">细分</button>
+              <button id="meshedit-delete" type="button" class="mini-btn danger">删除面</button>
+              <button id="meshedit-delete-vertex" type="button" class="mini-btn danger">删除点</button>
+              <button id="meshedit-weld" type="button" class="mini-btn">焊接</button>
+              <button id="meshedit-undo" type="button" class="mini-btn">撤销</button>
+            </div>
+            <div class="compose-actions">
+              <button id="meshedit-rotate-normal" type="button" class="mini-btn">旋转法线</button>
+              <button id="meshedit-reset-normal" type="button" class="mini-btn">重置法线</button>
+              <button id="meshedit-merge" type="button" class="mini-btn">组合</button>
+              <button id="meshedit-unmerge" type="button" class="mini-btn">取消组合</button>
+            </div>
+            <div class="field-help">选中元素后点算子按钮；选中元素上按住拖动可移动。Ctrl+Z 亦可撤销。</div>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="menu">
+      <button id="lens-menu-btn" type="button" class="menu-btn"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h4l1.5-2.5h6L16.5 8h4v11.5h-17z M12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg><span class="ml">镜头</span></button>
+      <div class="menu-panel">
+        <details class="lighting-panel" open>
+          <summary>自定义镜头</summary>
+          <label class="range-row">水平旋转
+            <input id="lens-yaw" type="range" min="-180" max="180" step="1" value="45" />
+            <output id="lens-yaw-value">45°</output>
+          </label>
+          <label class="range-row">俯仰
+            <input id="lens-pitch" type="range" min="-85" max="85" step="1" value="30" />
+            <output id="lens-pitch-value">30°</output>
+          </label>
+          <label class="range-row">滚转
+            <input id="lens-roll" type="range" min="-45" max="45" step="1" value="0" />
+            <output id="lens-roll-value">0°</output>
+          </label>
+          <label class="range-row">镜头深度
+            <input id="lens-distance" type="range" min="1" max="60" step="0.1" value="10.5" />
+            <output id="lens-distance-value">10.5</output>
+          </label>
+          <label class="range-row">镜头焦距
+            <input id="lens-focal" type="range" min="8" max="200" step="1" value="35" />
+            <output id="lens-focal-value">35mm</output>
+          </label>
+          <label>成像效果
+            <select id="lens-preset">
+              <option value="none">原片</option>
+              <option value="cinema">电影</option>
+              <option value="mono">黑白</option>
+              <option value="retro">复古胶片</option>
+              <option value="cool">冷调</option>
+              <option value="punch">高反差</option>
+            </select>
+          </label>
+          <label class="range-row">效果强度
+            <input id="lens-effect" type="range" min="0" max="100" step="1" value="60" />
+            <output id="lens-effect-value">60%</output>
+          </label>
+          <div class="compose-actions">
+            <button id="lens-reset" type="button" class="mini-btn">重置镜头</button>
+            <button id="lens-sync" type="button" class="mini-btn">同步当前</button>
+          </div>
+          <div id="lens-status" class="field-help"></div>
+        </details>
+      </div>
+    </div>
+    <div class="menu">
+      <button type="button" class="menu-btn"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z M12 2v2 M12 20v2 M2 12h2 M20 12h2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M19.1 4.9l-1.4 1.4 M6.3 17.7l-1.4 1.4"/></svg><span class="ml">光影</span></button>
+      <div class="menu-panel">
+        <details class="lighting-panel" open>
+          <summary>光影调节</summary>
+          <label class="range-row">环境光
+            <input id="ambient-light" type="range" min="0" max="1.2" step="0.05" value="0.4" />
+            <output id="ambient-light-value">0.40</output>
+          </label>
+          <label class="range-row">主光强度
+            <input id="key-light" type="range" min="0" max="4" step="0.1" value="2.2" />
+            <output id="key-light-value">2.2</output>
+          </label>
+          <label class="range-row">主光角度
+            <input id="light-angle" type="range" min="0" max="360" step="1" value="35" />
+            <output id="light-angle-value">35°</output>
+          </label>
+          <label class="range-row">点光强度
+            <input id="point-light" type="range" min="0" max="24" step="1" value="14" />
+            <output id="point-light-value">14</output>
+          </label>
+          <label class="range-row">接触阴影
+            <input id="shadow-strength" type="range" min="0" max="0.6" step="0.02" value="0.28" />
+            <output id="shadow-strength-value">0.28</output>
+          </label>
+          <label class="range-row">曝光
+            <input id="exposure" type="range" min="0.4" max="2.6" step="0.05" value="1.15" />
+            <output id="exposure-value">1.15</output>
+          </label>
+          <label class="range-row">环境反射
+            <input id="env-intensity" type="range" min="0" max="2" step="0.05" value="0.9" />
+            <output id="env-intensity-value">0.90</output>
+          </label>
+          <label class="model-row" style="margin:9px 0 0">
+            <span>真实阴影</span>
+            <input id="real-shadow-strength" type="range" min="0" max="1" step="0.05" value="0.75" />
+            <output id="real-shadow-strength-value">0.75</output>
+          </label>
+          <label class="model-row" style="margin:9px 0 0">
+            <span>环境光遮蔽</span>
+            <input id="ao-intensity" type="range" min="0" max="1" step="0.05" value="0.55" />
+            <output id="ao-intensity-value">0.55</output>
+          </label>
+          <label class="model-row" style="margin:9px 0 0">
+            <span>镜面反射</span>
+            <input id="reflection-strength" type="range" min="0" max="1" step="0.05" value="0.6" />
+            <output id="reflection-strength-value">0.60</output>
+          </label>
+          <label class="model-row" style="margin:9px 0 0">
+            <input id="xray-toggle" type="checkbox" />X 光透视
+            <span class="field-help" style="margin-left:auto">半透明 + 轮廓发光</span>
+          </label>
+          <label class="model-row" style="margin:9px 0 0">
+            <input id="normal-toggle" type="checkbox" />法线追踪
+            <span class="field-help" style="margin-left:auto">世界空间法线 → RGB</span>
+          </label>
+        </details>
+      </div>
+    </div>
+    <div class="menu">
+      <button type="button" class="menu-btn"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6 M15 3v6 M7 9h10v3a5 5 0 0 1-10 0z M12 17v4"/></svg><span class="ml">插件</span></button>
+      <div class="menu-panel">
+        <details class="lighting-panel" open>
+          <summary>视觉插件</summary>
+          <div class="compose-actions">
+            <button id="algorithm-toggle" type="button" class="mini-btn">开启独立算法</button>
+          </div>
+          <div id="visual-plugins" class="compose-actions" style="margin-top:9px"></div>
+          <div class="field-help">插件与 X 光 / 法线模式互斥，开启一个会自动关闭其他视觉模式。</div>
+        </details>
+      </div>
+    </div>
+    <div class="menu">
+      <button id="poster-menu-btn" type="button" class="menu-btn"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3h15v18h-15z M8 7h8 M8 11h8 M8 15h5"/></svg><span class="ml">海报</span></button>
+      <div class="menu-panel">
+        <details id="poster-settings" open>
+          <summary>海报设计（3D 画面 + 文字排版）</summary>
+          <div class="field-grid">
+            <label>主标题
+              <input id="poster-title" type="text" maxlength="24" value="星舰纪元" autocomplete="off" />
+            </label>
+            <label>副标题
+              <input id="poster-subtitle" type="text" maxlength="40" value="NOVA3D 生成式三维视觉" autocomplete="off" />
+            </label>
+            <label>角标文案
+              <input id="poster-tag" type="text" maxlength="28" value="AI GENERATED · 2026" autocomplete="off" />
+            </label>
+            <label>版式
+              <select id="poster-layout">
+                <option value="portrait">竖版 3:4（1080×1440）</option>
+                <option value="square">方形 1:1（1200×1200）</option>
+                <option value="wide">横版 16:9（1920×1080）</option>
+                <option value="long">长图 9:16（1080×1920）</option>
+              </select>
+            </label>
+            <label>模板
+              <select id="poster-template">
+                <option value="deepspace">深空科技</option>
+                <option value="minimal">极简留白</option>
+                <option value="neon">霓虹光晕</option>
+                <option value="film">胶片纪实</option>
+                <option value="blueprint">概念图工业风</option>
+                <option value="guofeng">复古国风长图</option>
+              </select>
+            </label>
+            <label>主色
+              <input id="poster-accent" type="color" value="#57C4FF" />
+            </label>
+            <canvas id="poster-preview" width="360" height="480"
+              style="width:100%;height:auto;display:block;border:1px solid #33383f;border-radius:3px;background:#0e1218"></canvas>
+            <div class="compose-actions">
+              <button id="poster-refresh" type="button" class="mini-btn">更新预览</button>
+              <button id="poster-download" type="button" class="mini-btn">下载海报 PNG</button>
+            </div>
+            <div id="poster-status" class="field-help">使用当前视频舞台画面合成海报；先调整镜头，再打开本菜单或点「更新预览」即可刷新。</div>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="menu">
+      <button id="material-menu-btn" type="button" class="menu-btn"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M4.5 12c3.5-4.5 11.5-4.5 15 0 M12 3c-3.5 4.5-3.5 13.5 0 18"/></svg><span class="ml">材质</span></button>
+      <div class="menu-panel">
+        <details id="material-settings" open>
+          <summary>材质管理器（常见材质）</summary>
+          <div class="field-grid">
+            <div id="material-presets" class="material-grid"></div>
+            <label>颜色
+              <input id="material-color" type="color" value="#C3CBD3" />
+            </label>
+            <label>金属度
+              <input id="material-metallic" type="range" min="0" max="1" step="0.01" value="0.9" />
+            </label>
+            <label>粗糙度
+              <input id="material-roughness" type="range" min="0" max="1" step="0.01" value="0.35" />
+            </label>
+            <label>不透明度
+              <input id="material-opacity" type="range" min="0.05" max="1" step="0.01" value="1" />
+            </label>
+            <label>自发光
+              <input id="material-emissive" type="color" value="#000000" />
+            </label>
+            <label>应用范围
+              <select id="material-scope">
+                <option value="all">全部部件</option>
+                <option value="indices">指定部件编号</option>
+              </select>
+            </label>
+            <label>部件编号
+              <input id="material-indices" type="text" placeholder="如 1-5,8（从 1 开始）" autocomplete="off" />
+            </label>
+            <div class="compose-actions">
+              <button id="material-apply" type="button" class="mini-btn">应用自定义材质</button>
+              <button id="material-restore" type="button" class="mini-btn danger">还原材质</button>
+            </div>
+            <div id="material-status" class="field-help"></div>
+            <div class="field-help">点击材质预设立即应用到所选范围；玻璃类为半透明。打开菜单会载入当前场景作为还原基线。</div>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="menu">
+      <button id="code-menu-btn" type="button" class="menu-btn"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 7L4 12l5.5 5 M14.5 7L20 12l-5.5 5 M13 4l-2 16"/></svg><span class="ml">代码</span></button>
+      <div class="menu-panel">
+        <details id="code-settings" open>
+          <summary>代码编辑 3D 模型</summary>
+          <div class="field-grid">
+            <textarea id="code-editor" spellcheck="false" placeholder="// 在这里编写修改模型的 JavaScript"></textarea>
+            <div class="compose-actions">
+              <button id="code-run" type="button" class="mini-btn">运行</button>
+              <button id="code-sync" type="button" class="mini-btn">同步当前场景</button>
+              <button id="code-reset" type="button" class="mini-btn danger">还原模型</button>
+            </div>
+            <div id="code-status" class="field-help"></div>
+            <div class="field-help">scene.objects 是当前场景的部件数组；api 提供 add / update / remove / clear / background / cameraDistance。Ctrl+Enter 运行。</div>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="menu">
+      <button id="gpu-menu-btn" type="button" class="menu-btn"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z M9 9h6v6H9z M9 2.5V6 M15 2.5V6 M9 18v3.5 M15 18v3.5 M2.5 9H6 M2.5 15H6 M18 9h3.5 M18 15h3.5"/></svg><span class="ml">显卡</span></button>
+      <div class="menu-panel">
+        <div class="field-grid">
+          <div id="gpu-current" class="field-help">正在检测显卡…</div>
+          <div id="gpu-fix" class="gpu-menu-fix" hidden></div>
+          <div class="compose-actions">
+            <button id="gpu-reconfigure" type="button" class="mini-btn">重新选择显卡…</button>
+          </div>
+          <div class="field-help">Windows 下网页的 powerPreference 只是提示，无法强制切卡；真正选卡由系统/驱动决定。若需强制浏览器使用 NVIDIA 独显，运行 npm run gpu:high 后完全关闭浏览器再打开。</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<nav id="video-tabs">
+  <button class="active" data-panel="script">脚本台</button>
+</nav>
+<div class="layout">
+  <div class="card monitor-card">
+    <h2>监视器 / 时间线</h2>
+    <div class="monitor split">
+      <div class="monitor-pane" id="pane-3d">
+        <span class="pane-tag">3D 视窗</span>
+        <canvas id="video-stage-3d"></canvas>
+        <canvas id="video-canvas" width="480" height="270" hidden></canvas>
+        <div id="hud">GPU 检测中…</div>
+        <div class="view-corner vp-layer"><b>透视</b> · Perspective · <span id="vp-resolution">—</span></div>
+        <div class="view-cube vp-layer" aria-hidden="true">
+          <svg viewBox="0 0 56 56" width="56" height="56">
+            <path d="M28 8 L46 18 V38 L28 48 L10 38 V18 Z" fill="none"/>
+            <path d="M28 8 V28 M28 28 L46 18 M28 28 L10 18 M28 28 V48"/>
+            <text x="50" y="22" class="axis-txt">X</text>
+            <text x="27" y="6">Y</text>
+            <text x="4" y="45">Z</text>
+          </svg>
+        </div>
+        <div class="view-status vp-layer">
+          <span>场景 <b id="vp-scene">待机</b></span>
+          <span>帧率 <b id="vp-fps">— fps</b></span>
+          <span>帧 <b id="vp-frame" class="mono">1</b></span>
+          <span>视图 <b id="vp-view">透视</b></span>
+        </div>
+        <div id="lens-overlay"></div>
+        <div id="view-tools">
+          <button id="view-top" type="button" data-view="top">顶视图</button>
+          <button id="view-front" type="button" data-view="front">前视图</button>
+          <button id="view-left" type="button" data-view="left">左视图</button>
+          <button id="view-right" type="button" data-view="right">右视图</button>
+          <button id="view-perspective" type="button" data-view="perspective" class="active">透视图</button>
+          <button id="view-quad" type="button">四视窗</button>
+        </div>
+        <div id="quad-overlay" aria-hidden="true">
+          <div class="quad-cell" data-pane="top"></div>
+          <div class="quad-cell" data-pane="main"></div>
+          <div class="quad-cell" data-pane="front"></div>
+          <div class="quad-cell" data-pane="left"></div>
+        </div>
+      </div>
+      <div class="monitor-pane" id="pane-video">
+        <span class="pane-tag">视频视窗</span>
+        <video id="video-pane-el" playsinline preload="metadata" hidden></video>
+        <div id="video-pane-drop">
+          <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="12" width="36" height="24" rx="3"/>
+            <path d="M18 8h12M24 8v8M24 34v6M14 40h20"/>
+          </svg>
+          <p>拖入视频文件，或点击选择</p>
+          <button id="video-pane-browse" class="action" type="button">选择视频</button>
+          <input id="video-pane-file" type="file" accept="video/*" hidden>
+          <span class="drop-hint">支持 mp4 / webm / mov 等浏览器可解码格式；载入后可走帧、裁剪区间、变速、加滤镜、截帧</span>
+        </div>
+        <div id="video-pane-info" class="video-info" hidden></div>
+        <div id="video-pane-edit" class="video-edit" hidden>
+          <div class="ve-row">
+            <button id="vp-play" class="action" type="button">播放</button>
+            <input id="vp-seek" type="range" min="0" max="100" step="0.01" value="0" aria-label="播放进度">
+            <span id="vp-time" class="ve-time">0.00 / 0.00s</span>
+          </div>
+          <div class="ve-row">
+            <button id="vp-in" class="action" type="button">设入点</button>
+            <button id="vp-out" class="action" type="button">设出点</button>
+            <button id="vp-trim-reset" class="action" type="button">重置区间</button>
+            <span id="vp-trim-label" class="ve-trim">区间 0.00 – 0.00s</span>
+          </div>
+          <div class="ve-row">
+            <label for="vp-rate">倍速</label>
+            <select id="vp-rate">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="0.75">0.75×</option>
+              <option value="1" selected>1.0×</option>
+              <option value="1.25">1.25×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2.0×</option>
+            </select>
+            <label for="vp-volume">音量</label>
+            <input id="vp-volume" type="range" min="0" max="1" step="0.01" value="1">
+            <output id="vp-volume-value">1.00</output>
+            <label><input id="vp-loop" type="checkbox"> 循环</label>
+          </div>
+          <div class="ve-row">
+            <label>变换</label>
+            <button id="vp-rotate" class="action" type="button">旋转 0°</button>
+            <button id="vp-fliph" class="action" type="button">水平翻转</button>
+            <button id="vp-flipv" class="action" type="button">垂直翻转</button>
+          </div>
+          <div class="ve-row">
+            <label for="vp-brightness">亮度</label>
+            <input id="vp-brightness" type="range" min="0.2" max="3" step="0.05" value="1">
+            <output id="vp-brightness-value">1.00</output>
+            <label for="vp-contrast">对比</label>
+            <input id="vp-contrast" type="range" min="0.2" max="3" step="0.05" value="1">
+            <output id="vp-contrast-value">1.00</output>
+            <label for="vp-saturation">饱和</label>
+            <input id="vp-saturation" type="range" min="0" max="3" step="0.05" value="1">
+            <output id="vp-saturation-value">1.00</output>
+          </div>
+          <div class="ve-row">
+            <button id="vp-snapshot" class="action" type="button">截取当前帧 (PNG)</button>
+            <button id="vp-reset" class="action" type="button">恢复默认</button>
+          </div>
+          <div class="ve-row" role="group" aria-label="3D 交互">
+            <label style="font-weight:600;">3D 交互</label>
+            <button id="vp-link-sync" class="action" type="button" title="视频播放/拖动驱动 3D 时间轴走帧，3D 走帧同步视频">走帧联动</button>
+            <button id="vp-ambience" class="action" type="button" title="实时采样视频画面颜色驱动 3D 场景灯光">氛围灯</button>
+          </div>
+          <div class="ve-row">
+            <button id="vp-chroma" class="action" type="button" title="去绿幕后铺在 3D 场景后方作为背景">绿幕合成</button>
+            <label for="vp-chroma-thresh">键控</label>
+            <input id="vp-chroma-thresh" type="range" min="0.1" max="0.9" step="0.05" value="0.3">
+            <output id="vp-chroma-value">0.30</output>
+            <button id="vp-screen" class="action" type="button" title="把视频实时贴到 3D 场景中的大屏">虚拟屏幕</button>
+          </div>
+          <div class="ve-row">
+            <button id="vp-tex-selected" class="action" type="button" title="把视频贴到 3D 视口中选中的物体">贴到选中物体</button>
+            <button id="vp-tex-reset" class="action" type="button" title="恢复被贴图物体的原材质">还原贴图</button>
+            <button id="vp-gen3d" class="action" type="button" title="截取当前视频帧，用图生3D 模型生成 3D 模型装入舞台">截帧生成3D</button>
+            <button id="vp-detect" class="action" type="button" title="识别视频中运动的物体/人物区域，逐个生成 3D 模型并加入 3D 场景播放待机动画">识别生成动画</button>
+            <button id="vp-motion" class="action" type="button" title="AI 识别视频中的人物走位、骨骼动作与镜头运镜，重建到 3D 场景（本地推理，首次需联网加载模型）">AI 走位/动作/运镜</button>
+            <button id="vp-parts" class="action" type="button" disabled title="将检测到的人物按身体部件（头/躯干/四肢）抠图切割，以带透明通道的图片贴片形式导入 3D 场景，随骨骼动画摆动。需先运行 AI 分析">分部件</button>
+            <span id="vp-link-status" class="ve-trim">待命</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="action toggled" id="video-view-3d">3D 舞台</button>
+      <button class="action" id="video-view-2d">2D 成片预览</button>
+      <button class="action toggled" id="video-follow">跟随镜头</button>
+      <button class="action" id="video-quad">四视窗</button>
+      <button class="action page-arrow" id="video-prev" title="上一帧" aria-label="上一帧"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="action page-arrow" id="video-next" title="下一帧" aria-label="下一帧"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+      <span id="video-frame">帧 1</span>
+    </div>
+    <div id="video-timeline"></div>
+    <div class="toolbar">
+      <button class="action primary" id="video-stage">生成分镜</button>
+      <button class="action" id="video-direct">自动导演</button>
+      <button class="action" id="video-plan">制片预算</button>
+      <button class="action" id="video-render">预演渲染</button>
+      <button class="action primary" id="video-export">导出电影</button>
+      <button class="action" id="video-download" disabled>下载 AVI</button>
+    </div>
+  </div>
+  <div class="card span">
+  <div class="card">
+    <h2 id="video-panel-title">脚本台</h2>
+    <div id="panel-script" class="panel active"><pre id="out-script"></pre></div>
+  </div>
+</div>
+<footer>
+  <h2>运行日志</h2>
+  <div id="video-log"></div>
+</footer>
+<aside id="layers" aria-label="图层">
+  <div class="layers-head">
+    <span>图层</span>
+    <button id="layers-refresh" type="button" class="mini-btn">刷新</button>
+  </div>
+  <div id="layer-list"></div>
+  <div class="layers-foot">
+    <button id="layer-split" type="button" class="mini-btn">分割选中图层</button>
+  </div>
+</aside>
+<div id="material-window" hidden>
+  <div class="mat-head">
+    <span class="mat-title">材质预览</span>
+    <button id="material-close" type="button" class="mat-close" title="关闭">×</button>
+  </div>
+  <canvas id="material-preview" width="234" height="126"></canvas>
+  <div class="mat-body">
+    <div class="mat-row">
+      <label for="mat-color">基础色</label>
+      <input id="mat-color" type="color" value="#ffffff" />
+    </div>
+    <div class="mat-row">
+      <label for="mat-metallic">金属度</label>
+      <input id="mat-metallic" type="range" min="0" max="1" step="0.01" value="0" />
+      <output id="mat-metallic-value">0.00</output>
+    </div>
+    <div class="mat-row">
+      <label for="mat-roughness">粗糙度</label>
+      <input id="mat-roughness" type="range" min="0" max="1" step="0.01" value="0.8" />
+      <output id="mat-roughness-value">0.80</output>
+    </div>
+    <div class="mat-row">
+      <label for="mat-emissive">自发光色</label>
+      <input id="mat-emissive" type="color" value="#000000" />
+    </div>
+    <div class="mat-row">
+      <label for="mat-emissive-intensity">自发光</label>
+      <input id="mat-emissive-intensity" type="range" min="0" max="3" step="0.05" value="1" />
+      <output id="mat-emissive-value">1.00</output>
+    </div>
+    <div class="mat-row">
+      <label for="mat-opacity">不透明度</label>
+      <input id="mat-opacity" type="range" min="0" max="1" step="0.01" value="1" />
+      <output id="mat-opacity-value">1.00</output>
+    </div>
+  </div>
+</div>
+<script src="./video.js"></script>
+</body>
+</html>

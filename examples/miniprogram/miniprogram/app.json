@@ -1,0 +1,17 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/about/about"
+  ],
+  "window": {
+    "backgroundColor": "#0d1014",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#0d1014",
+    "navigationBarTitleText": "Nova3D",
+    "navigationBarTextStyle": "white",
+    "navigationStyle": "custom"
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

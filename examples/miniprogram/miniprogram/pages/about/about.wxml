@@ -1,0 +1,27 @@
+<view class="page">
+  <view class="brand">
+    <image class="brand-logo" src="/assets/nova3d-logo-white.png" mode="aspectFit" />
+    <text class="brand-word">nova3d</text>
+  </view>
+  <view class="back" bindtap="goBack"><text>‹ 返回 3D 舞台</text></view>
+  <view class="hero">
+    <view class="kicker"><text class="star">✦</text> OPEN SOURCE · TYPESCRIPT 3D ENGINE</view>
+    <view class="title">一套代码，跑遍四端</view>
+    <view class="lead">Nova3D 是跨端 TypeScript 3D 游戏引擎底层架构，把平台差异收敛到两个可替换接缝——本页所有的 3D 场景都由引擎在小程序里实时渲染。</view>
+  </view>
+  <view class="plat-grid">
+    <view class="plat" wx:for="{{platforms}}" wx:key="name">
+      <text class="plat-name">{{item.name}}</text>
+      <text class="plat-desc">{{item.desc}}</text>
+    </view>
+  </view>
+  <view class="sec-title"><text class="star">✦</text> 为跨端而生的设计</view>
+  <view class="features">
+    <view class="card" wx:for="{{features}}" wx:key="mark">
+      <view class="card-num">{{item.mark}}</view>
+      <view class="card-title">{{item.title}}</view>
+      <view class="card-desc">{{item.desc}}</view>
+    </view>
+  </view>
+  <view class="foot">MIT License · 3D 由 Nova3D 引擎实时渲染</view>
+</view>

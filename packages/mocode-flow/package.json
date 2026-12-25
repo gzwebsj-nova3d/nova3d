@@ -1,0 +1,23 @@
+{
+  "name": "@nova3d/mocode-flow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "统计粒子流动力学演算框架：独立推理引擎与残差损失超参标定训练器（严格限定于三篇论文内容）",
+  "type": "module",
+  "main": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/esm/index.js"
+    }
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "dependencies": {},
+  "scripts": {
+    "typecheck": "tsc -b"
+  },
+  "module": "./dist/esm/index.js"
+}

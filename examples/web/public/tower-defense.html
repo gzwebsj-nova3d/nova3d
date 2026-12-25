@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>方块域 · 卡通攻防塔 — Nova3D TD</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#bfe7f7;color:#31445a;
+  font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei','Segoe UI',sans-serif;
+  user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+#cv{position:fixed;inset:0;display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+.panel{position:absolute;background:rgba(255,255,255,.86);border:2px solid rgba(60,120,150,.18);
+  border-radius:14px;box-shadow:0 6px 18px rgba(40,80,110,.14);backdrop-filter:blur(4px)}
+#top{left:12px;top:12px;display:flex;gap:14px;align-items:center;padding:9px 14px;pointer-events:none}
+#top .stat{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+#top .ic{width:18px;height:18px;border-radius:50%;display:inline-block}
+#top .ic.hp{background:#ff6b5c;border-radius:5px}
+#top .ic.gd{background:#ffcf5a;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+#top .ic.wv{background:#3ce6cf;border-radius:5px}
+#top .lbl{font-size:10px;color:#7a93a8;font-weight:500}
+#right{right:12px;top:12px;display:flex;gap:8px;align-items:center;padding:8px 10px;pointer-events:auto}
+#right button{border:none;cursor:pointer;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;
+  background:#eef5f9;color:#31445a;transition:.15s}
+#right button:hover{background:#e0eef5}
+#waveBtn{background:#3ce6cf!important;color:#053029!important;box-shadow:0 4px 12px rgba(60,230,207,.4)}
+#fps{font-size:11px;color:#7a93a8;font-weight:600;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+#cards{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;pointer-events:auto}
+.card{--c:#3ce6cf;position:relative;width:118px;border:2px solid rgba(60,120,150,.18);border-radius:14px;
+  background:rgba(255,255,255,.92);padding:10px 10px 8px;cursor:pointer;text-align:left;
+  display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;
+  transition:.15s;font-family:inherit}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(40,80,110,.18)}
+.card .dot{grid-row:1/3;width:30px;height:30px;border-radius:9px;background:var(--c);
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.14)}
+.card .cname{font-weight:800;font-size:14px;color:#31445a}
+.card .cost{grid-column:2;font-size:12px;font-weight:700;color:#c98a1b;font-variant-numeric:tabular-nums}
+.card .cdesc{grid-column:1/3;font-size:10px;color:#7a93a8;margin-top:3px;line-height:1.4}
+.card.sel{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent);transform:translateY(-4px)}
+.card.poor{opacity:.45;filter:grayscale(.7)}
+#towerPanel{right:12px;bottom:14px;padding:12px 14px;min-width:230px;display:none;pointer-events:auto}
+#towerPanel.show{display:block}
+.pTitle{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pTitle b{font-size:15px;color:var(--c,#31445a)}
+.pTitle span{font-size:11px;color:#7a93a8}
+.pStats{font-size:11.5px;color:#55708a;margin:6px 0 10px;line-height:1.6}
+.pBtns{display:flex;gap:8px}
+.pBtn{flex:1;border:none;border-radius:10px;padding:9px 0;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.pBtn.up{background:#3ce6cf;color:#053029}
+.pBtn.up:disabled{background:#dfe8ee;color:#9fb2c0;cursor:not-allowed}
+.pBtn.sell{background:#ffe3da;color:#c2452f}
+#banner{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:12;text-align:center;
+  pointer-events:none;opacity:0}
+#banner.show{animation:bann 2.2s ease forwards}
+@keyframes bann{0%{opacity:0;transform:translate(-50%,12px)}12%{opacity:1;transform:translate(-50%,0)}
+  78%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
+#banner .bT{font-size:clamp(24px,4vw,40px);font-weight:900;color:#31445a;letter-spacing:.08em;
+  text-shadow:0 3px 0 #fff,0 6px 18px rgba(40,80,110,.25)}
+#banner .bS{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:#fff;
+  background:#5b3fb8;border-radius:20px;padding:4px 16px}
+#floatLayer{position:fixed;inset:0;pointer-events:none;z-index:11}
+.floater{position:absolute;left:0;top:0;font-size:14px;font-weight:900;white-space:nowrap;
+  text-shadow:0 2px 0 rgba(255,255,255,.8);will-change:transform}
+.floater.gold{color:#c98a1b}
+.floater.hurt{color:#e0432c;font-size:18px}
+.floater.lvl{color:#2c9a8a}
+.floater.hint{color:#5b3fb8;font-weight:700;font-size:12px}
+.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 40%,rgba(191,231,247,.92),rgba(122,178,208,.94));backdrop-filter:blur(4px)}
+.overlay.hide{display:none}
+.dialog{width:min(680px,92vw);max-height:88vh;overflow:auto;background:#fff;border-radius:22px;
+  border:2px solid rgba(60,120,150,.16);padding:26px 30px;box-shadow:0 30px 80px rgba(30,70,100,.3);text-align:center}
+.dialog h1{font-size:clamp(22px,4vw,34px);letter-spacing:.04em;color:#31445a}
+.dialog h1 i{font-style:normal;color:#3ce6cf}
+.sub{margin:8px 0 16px;font-size:13px;color:#7a93a8;line-height:1.7}
+.chGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.chCard{--c:#3ce6cf;border:2px solid rgba(60,120,150,.14);border-radius:14px;padding:12px 8px;text-align:center}
+.chCard .cc{width:34px;height:34px;border-radius:10px;background:var(--c);margin:0 auto 8px;
+  box-shadow:inset 0 -7px 0 rgba(0,0,0,.14)}
+.chCard b{display:block;font-size:13.5px;color:#31445a}
+.chCard em{display:block;font-style:normal;font-size:11px;color:var(--c);font-weight:700;margin:2px 0}
+.chCard span{display:block;font-size:10.5px;color:#7a93a8;line-height:1.45}
+.chCard q{display:block;font-size:10px;color:#9fb2c0;margin-top:4px;quotes:none}
+.keys{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:12px;color:#55708a;margin:4px 0 16px}
+.keys i{font-style:normal;font-weight:800;color:#31445a}
+#loadState{font-size:12px;color:#2c9a8a;font-weight:700;margin-bottom:12px}
+.bigBtn{border:none;cursor:pointer;border-radius:14px;padding:13px 44px;font-size:16px;font-weight:900;
+  background:linear-gradient(100deg,#3ce6cf,#9ad7ff);color:#053029;letter-spacing:.1em;
+  box-shadow:0 10px 26px rgba(60,230,207,.45);transition:.15s;font-family:inherit}
+.bigBtn:hover{transform:translateY(-2px)}
+#winOv,#loseOv{display:none}
+#winOv.show,#loseOv.show{display:flex}
+#winOv .dialog h1{color:#2c9a8a}
+#loseOv .dialog h1{color:#e0432c}
+#endStatsWin,#endStatsLose{font-size:14px;color:#55708a;font-weight:700;margin:10px 0 18px}
+@media (max-width:760px), (pointer:coarse){
+  .card{width:86px;padding:8px 8px 6px}
+  .card .cname{font-size:12.5px}
+  .card .cost{font-size:11px}
+  .card .cdesc{display:none}
+  .card .dot{width:26px;height:26px}
+  #top{gap:10px;padding:7px 10px}
+  #top .stat{font-size:13px}
+  #right button{padding:7px 10px;font-size:12px}
+  #towerPanel{right:8px;left:8px;bottom:88px;min-width:0}
+  .chGrid{grid-template-columns:repeat(2,1fr)}
+  .dialog{padding:20px 16px}
+  #banner{top:12%}
+}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div id="top" class="panel">
+    <div class="stat"><span class="ic hp"></span><span id="lives">10</span><span class="lbl">生命</span></div>
+    <div class="stat"><span class="ic gd"></span><span id="gold">280</span><span class="lbl">金币</span></div>
+    <div class="stat"><span class="ic wv"></span><span id="wave">0/12</span><span class="lbl">波次</span></div>
+  </div>
+  <div id="right" class="panel">
+    <span id="fps"></span>
+    <button id="speedBtn">⏩ ×1</button>
+    <button id="waveBtn">▶ 开始第 1 波</button>
+  </div>
+  <div id="cards"></div>
+  <div id="towerPanel" class="panel"></div>
+</div>
+<div id="banner"></div>
+<div id="floatLayer"></div>
+<div id="introOv" class="overlay">
+  <div class="dialog">
+    <h1>方块域 <i>·</i> 卡通攻防塔</h1>
+    <div class="sub">四个域界角色化作防御塔，抵挡裂谷怪物的 12 波进攻。<br>守住基地的 10 点生命，就是胜利。</div>
+    <div class="chGrid">
+      <div class="chCard" style="--c:#3ce6cf"><div class="cc"></div><b>观测者</b><em>激光狙击</em><span>远程单体高伤</span><q>「我在看着你。」</q></div>
+      <div class="chCard" style="--c:#a98bff"><div class="cc"></div><b>粒灵</b><em>灵光减速</em><span>光环减速 + 持续伤害</span><q>「别想跑掉哦。」</q></div>
+      <div class="chCard" style="--c:#e8a45c"><div class="cc"></div><b>域岩守卫</b><em>重击震荡</em><span>近战范围重击</span><q>「域岩在此，一步不让。」</q></div>
+      <div class="chCard" style="--c:#ff7d5c"><div class="cc"></div><b>裂谷分裂体</b><em>分裂飞弹</em><span>命中后分裂 3 枚弹片</span><q>「一分为三。」</q></div>
+    </div>
+    <div class="keys">
+      <span><i>点卡牌</i> 选塔</span>
+      <span><i>点石台</i> 建造</span>
+      <span><i>点塔</i> 升级 / 出售</span>
+      <span><i>拖拽</i> 环绕视角</span>
+      <span><i>滚轮 / 双指</i> 缩放</span>
+      <span><i>右键 / ESC</i> 取消</span>
+    </div>
+    <div id="loadState">正在初始化…</div>
+    <button id="startBtn" class="bigBtn">开始游戏</button>
+  </div>
+</div>
+<div id="winOv" class="overlay">
+  <div class="dialog">
+    <h1>🏆 域界守住了！</h1>
+    <div class="sub">12 波裂谷怪物全部被击退，方块域恢复了平静。</div>
+    <div id="endStatsWin"></div>
+    <button id="againBtn" class="bigBtn">再来一局</button>
+  </div>
+</div>
+<div id="loseOv" class="overlay">
+  <div class="dialog">
+    <h1>💥 基地沦陷</h1>
+    <div class="sub">裂谷怪物冲破了防线，重新部署防御再来一次吧。</div>
+    <div id="endStatsLose"></div>
+    <button id="retryBtn" class="bigBtn">重新开始</button>
+  </div>
+</div>
+<script src="./tower-defense.js"></script>
+</body>
+</html>

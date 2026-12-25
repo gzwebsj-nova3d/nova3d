@@ -1,0 +1,12 @@
+# 多模态动态场景训练依赖（Qwen2.5-VL LoRA）
+# 注意：需 Python 3.10+ 与 >= 16GB 显存的 NVIDIA GPU；本机 4GB 无法训练。
+torch>=2.4,<3
+transformers>=4.49,<5
+datasets>=3,<5
+peft>=0.13,<1
+trl>=0.15,<0.24
+accelerate>=1,<2
+bitsandbytes>=0.44,<1
+sentencepiece
+protobuf
+qwen-vl-utils>=0.0.8

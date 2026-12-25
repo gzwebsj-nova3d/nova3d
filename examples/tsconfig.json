@@ -1,0 +1,76 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "emitDeclarationOnly": false,
+    "rootDir": "..",
+    "tsBuildInfoFile": null,
+    "baseUrl": "..",
+    "paths": {
+      "@nova3d/core": [
+        "packages/core/src/index.ts"
+      ],
+      "@nova3d/platform": [
+        "packages/platform/src/index.ts"
+      ],
+      "@nova3d/renderer-webgl": [
+        "packages/renderer-webgl/src/index.ts"
+      ],
+      "@nova3d/engine": [
+        "packages/engine/src/index.ts"
+      ],
+      "@nova3d/testing": [
+        "packages/testing/src/index.ts"
+      ],
+      "@nova3d/accel": [
+        "packages/accel/src/index.ts"
+      ],
+      "@nova3d/neural": [
+        "packages/neural/src/index.ts"
+      ],
+      "@nova3d/xiaomo/operators": [
+        "packages/xiaomo/src/operators/index.ts"
+      ],
+      "@nova3d/xiaomo/data": [
+        "packages/xiaomo/src/data/sceneSchema.ts"
+      ],
+      "@nova3d/xiaomo/spatial": [
+        "packages/xiaomo/src/spatial/index.ts"
+      ],
+      "@nova3d/xiaomo": [
+        "packages/xiaomo/src/index.ts"
+      ],
+      "@nova3d/video": [
+        "packages/video/src/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "web/src/**/*.ts",
+    "miniprogram/src/**/*.ts",
+    "video/src/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../packages/core"
+    },
+    {
+      "path": "../packages/platform"
+    },
+    {
+      "path": "../packages/renderer-webgl"
+    },
+    {
+      "path": "../packages/engine"
+    },
+    {
+      "path": "../packages/xiaomo"
+    },
+    {
+      "path": "../packages/video"
+    }
+  ]
+}

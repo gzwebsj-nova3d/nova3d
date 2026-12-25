@@ -1,0 +1,209 @@
+{
+  "format": "nova3d-release-source-manifest",
+  "name": "nova3d",
+  "version": "0.1.0",
+  "createdAt": "2026-12-25T03:46:14.908Z",
+  "source": "D:/work/nova3d",
+  "target": "D:/work/nova3d-release",
+  "policy": "源码完整 + 精简权重（排除 node_modules / 构建产物 / output / 临时 profile / zip / mingw 工具链 / 实验权重 / 生成模型）",
+  "cleanup": "scripts 按引用闭包清理：保留 64 个顶层脚本，删除 104 个无引用一次性脚本；全部代码文件注释已删除",
+  "stats": {
+    "files": 752,
+    "bytes": 280029434,
+    "humanSize": "267.1 MiB"
+  },
+  "packages": [
+    "accel",
+    "core",
+    "engine",
+    "game-ai",
+    "game-content",
+    "game-engine",
+    "mocode-flow",
+    "neural",
+    "neural3d",
+    "platform",
+    "renderer-webgl",
+    "testing",
+    "video",
+    "xiaomo"
+  ],
+  "issues": [],
+  "commentCleanup": {
+    "description": "所有代码文件注释已删除（保留换行与行号，字符串/正则/模板字面量内容原样保留；Python 文档字符串保留）",
+    "touchedFiles": 484,
+    "byExtension": {
+      ".js": {
+        "files": 32,
+        "touched": 30,
+        "comments": 6556,
+        "chars": 435455
+      },
+      ".ts": {
+        "files": 397,
+        "touched": 340,
+        "comments": 3834,
+        "chars": 171634
+      },
+      ".cjs": {
+        "files": 3,
+        "touched": 2,
+        "comments": 5,
+        "chars": 1065
+      },
+      ".html": {
+        "files": 36,
+        "touched": 29,
+        "comments": 857,
+        "chars": 95224
+      },
+      ".css": {
+        "files": 8,
+        "touched": 7,
+        "comments": 125,
+        "chars": 7977
+      },
+      ".mjs": {
+        "files": 55,
+        "touched": 53,
+        "comments": 387,
+        "chars": 24421
+      },
+      ".wxml": {
+        "files": 2,
+        "touched": 1,
+        "comments": 5,
+        "chars": 436
+      },
+      ".wxss": {
+        "files": 2,
+        "touched": 1,
+        "comments": 5,
+        "chars": 114
+      },
+      ".h": {
+        "files": 8,
+        "touched": 2,
+        "comments": 7,
+        "chars": 691
+      },
+      ".c": {
+        "files": 7,
+        "touched": 4,
+        "comments": 48,
+        "chars": 2600
+      },
+      ".cpp": {
+        "files": 1,
+        "touched": 1,
+        "comments": 9,
+        "chars": 1498
+      },
+      ".cu": {
+        "files": 2,
+        "touched": 2,
+        "comments": 26,
+        "chars": 2064
+      },
+      ".mts": {
+        "files": 1,
+        "touched": 1,
+        "comments": 4,
+        "chars": 204
+      },
+      ".sh": {
+        "files": 1,
+        "touched": 1,
+        "comments": 44,
+        "chars": 1471
+      },
+      ".py": {
+        "files": 16,
+        "touched": 10,
+        "comments": 82,
+        "chars": 2370
+      }
+    }
+  },
+  "blankLineCleanup": {
+    "description": "删除代码文件中的空行与纯空白行（保留字符串/模板字面量/多行 Python 字符串/HTML pre/textarea/Shell heredoc 内的空行，保留文件末尾换行）",
+    "touchedFiles": 557,
+    "byExtension": {
+      ".js": {
+        "files": 32,
+        "touched": 31,
+        "removed": 13318
+      },
+      ".ts": {
+        "files": 397,
+        "touched": 395,
+        "removed": 12989
+      },
+      ".cjs": {
+        "files": 3,
+        "touched": 3,
+        "removed": 71
+      },
+      ".html": {
+        "files": 36,
+        "touched": 35,
+        "removed": 1687
+      },
+      ".css": {
+        "files": 8,
+        "touched": 8,
+        "removed": 465
+      },
+      ".mjs": {
+        "files": 54,
+        "touched": 54,
+        "removed": 1448
+      },
+      ".wxml": {
+        "files": 2,
+        "touched": 2,
+        "removed": 26
+      },
+      ".wxss": {
+        "files": 2,
+        "touched": 2,
+        "removed": 20
+      },
+      ".h": {
+        "files": 8,
+        "touched": 2,
+        "removed": 12
+      },
+      ".c": {
+        "files": 7,
+        "touched": 5,
+        "removed": 72
+      },
+      ".cpp": {
+        "files": 1,
+        "touched": 1,
+        "removed": 73
+      },
+      ".cu": {
+        "files": 2,
+        "touched": 2,
+        "removed": 90
+      },
+      ".mts": {
+        "files": 1,
+        "touched": 1,
+        "removed": 12
+      },
+      ".sh": {
+        "files": 1,
+        "touched": 1,
+        "removed": 71
+      },
+      ".py": {
+        "files": 15,
+        "touched": 15,
+        "removed": 490
+      }
+    }
+  }
+}

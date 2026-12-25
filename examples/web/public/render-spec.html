@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/>
+<style>html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#202020}
+#scene{display:block;width:100%;height:100%}
+#log{position:fixed;top:4px;left:4px;color:#0f0;font:12px monospace;white-space:pre;z-index:9}</style></head>
+<body><canvas id="scene"></canvas><div id="hud"></div><div id="error" style="display:none;color:#f66;position:fixed;top:24px;left:4px;white-space:pre;z-index:9"></div>
+<div id="log">boot</div>
+<script>
+const L = document.getElementById('log');
+const log = (m) => { L.textContent += '\n' + m; };
+window.__log = log;
+window.addEventListener('error', e => log('ERR: ' + e.message));
+(async () => {
+  try {
+    log('fetch spec...');
+    const spec = new URLSearchParams(location.search).get('spec') || 'generated/scene_0003.json';
+    const res = await fetch(spec);
+    window.__NOVA_SPEC__ = await res.json();
+    log('spec ok: ' + Object.keys(window.__NOVA_SPEC__).length + ' objects');
+    const s = document.createElement('script');
+    s.src = 'render-spec.js';
+    s.onload = () => log('render-spec.js loaded');
+    s.onerror = (e) => log('script load FAIL');
+    document.body.appendChild(s);
+  } catch (err) { log('FAIL: ' + err); }
+})();
+</script></body></html>

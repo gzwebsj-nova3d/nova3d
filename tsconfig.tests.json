@@ -1,0 +1,59 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "emitDeclarationOnly": false,
+    "declaration": false,
+    "declarationMap": false,
+    "composite": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "types": [
+      "node",
+      "vitest/globals"
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "@nova3d/core": [
+        "packages/core/src/index.ts"
+      ],
+      "@nova3d/engine": [
+        "packages/engine/src/index.ts"
+      ],
+      "@nova3d/platform": [
+        "packages/platform/src/index.ts"
+      ],
+      "@nova3d/renderer-webgl": [
+        "packages/renderer-webgl/src/index.ts"
+      ],
+      "@nova3d/accel": [
+        "packages/accel/src/index.ts"
+      ],
+      "@nova3d/xiaomo": [
+        "packages/xiaomo/src/index.ts"
+      ],
+      "@nova3d/xiaomo/data": [
+        "packages/xiaomo/src/data/sceneSchema.ts"
+      ],
+      "@nova3d/testing": [
+        "packages/testing/src/index.ts"
+      ],
+      "@nova3d/mocode-flow": [
+        "packages/mocode-flow/src/index.ts"
+      ],
+      "@nova3d/video": [
+        "packages/video/src/index.ts"
+      ],
+      "@nova3d/xiaomo/operators": [
+        "packages/xiaomo/src/operators/index.ts"
+      ],
+      "@nova3d/xiaomo/native": [
+        "packages/xiaomo/src/clients/NativeXiaomoClient.ts"
+      ]
+    }
+  },
+  "include": [
+    "packages/*/src/**/*.ts",
+    "packages/*/__tests__/**/*.ts"
+  ]
+}

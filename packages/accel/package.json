@@ -1,0 +1,32 @@
+{
+  "name": "@nova3d/accel",
+  "version": "0.1.0",
+  "description": "Nova3D 加速层：KAU 对称传播缓存、模型调用缓存、参数寻优与资源规划（仅依赖 core 契约层）",
+  "type": "module",
+  "main": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "module": "./dist/esm/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/esm/index.js"
+    }
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "dependencies": {
+    "@nova3d/core": "0.1.0"
+  },
+  "peerDependencies": {
+    "@nova3d/engine": "0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@nova3d/engine": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -b"
+  }
+}

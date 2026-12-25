@@ -1,0 +1,27 @@
+{
+  "name": "@nova3d/testing",
+  "version": "0.1.0",
+  "description": "Nova3D 跨端测试工具：CDP 浏览器驱动、渲染验证、截图与像素分析",
+  "type": "module",
+  "main": "./dist/esm/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/esm/index.js"
+    }
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "dependencies": {
+    "@nova3d/core": "0.1.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc -b"
+  }
+}

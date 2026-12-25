@@ -1,0 +1,23 @@
+{
+  "name": "@nova3d/core",
+  "version": "0.1.0",
+  "description": "Nova3D 核心：纯数据、数学、场景图与渲染契约（零依赖，可在小程序运行）",
+  "type": "module",
+  "main": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/esm/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "typecheck": "tsc -b"
+  },
+  "module": "./dist/esm/index.js"
+}

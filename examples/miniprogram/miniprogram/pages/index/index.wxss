@@ -1,0 +1,88 @@
+.stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: #141618;
+  overflow: hidden;
+}
+.gl {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.brand {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 48rpx);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+  pointer-events: none;
+}
+.brand-logo { width: 76rpx; height: 68rpx; }
+.brand-word { font-size: 34rpx; font-weight: 800; letter-spacing: -2rpx; color: #f2f5f7; }
+.scene-info {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 200rpx);
+  left: 40rpx;
+  right: 40rpx;
+  pointer-events: none;
+}
+.scene-kicker { margin-bottom: 18rpx; }
+.kicker-star { font-size: 20rpx; letter-spacing: 3rpx; color: #f2f5f7; }
+.kicker-label { font-size: 20rpx; letter-spacing: 3rpx; color: #6b757e; }
+.scene-name { display: block; font-size: 52rpx; font-weight: 800; letter-spacing: -2rpx; color: #f2f5f7; }
+.scene-desc { display: block; margin-top: 10rpx; font-size: 24rpx; color: #9aa4ad; line-height: 1.6; }
+.dock {
+  position: absolute;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: calc(env(safe-area-inset-bottom) + 28rpx);
+}
+.scene-tabs {
+  display: flex;
+  gap: 10rpx;
+  padding: 8rpx;
+  background: rgba(20, 22, 24, 0.72);
+  border: 1rpx solid rgba(242, 245, 247, 0.14);
+  border-radius: 100rpx;
+}
+.scene-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 16rpx 6rpx;
+  border-radius: 100rpx;
+}
+.tab-mark { font-size: 24rpx; opacity: .7; color: #9aa4ad; }
+.tab-label { font-size: 23rpx; color: #9aa4ad; }
+.scene-tab.active { background: #f2f5f7; }
+.tab-mark-active { color: #141618; opacity: 1; }
+.tab-label-active { color: #141618; font-weight: 700; }
+.tools { display: flex; gap: 10rpx; margin-top: 14rpx; }
+.tool {
+  flex: 1;
+  text-align: center;
+  padding: 18rpx 0;
+  border: 1rpx solid rgba(242, 245, 247, 0.22);
+  border-radius: 100rpx;
+}
+.tool-label { font-size: 23rpx; color: #d6dcdf; }
+.hint { margin-top: 18rpx; text-align: center; }
+.hint-label { font-size: 20rpx; color: #4c586b; letter-spacing: 1rpx; }
+.hud {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 48rpx);
+  right: 28rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2rpx;
+  pointer-events: none;
+}
+.hud-line { font-size: 20rpx; color: #8fa6b8; font-family: monospace; }
+.hud-back { font-size: 17rpx; color: #55606b; }

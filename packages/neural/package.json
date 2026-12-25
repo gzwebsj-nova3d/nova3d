@@ -1,0 +1,23 @@
+{
+  "name": "@nova3d/neural",
+  "version": "0.1.0",
+  "description": "Nova3D ONNX 推理引擎：零第三方依赖的 protobuf 解析 / 张量 / 图执行器 / 常用算子，浏览器与 Node 通用",
+  "type": "module",
+  "main": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/esm/index.js"
+    }
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "typecheck": "tsc -b"
+  }
+}

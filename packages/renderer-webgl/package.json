@@ -1,0 +1,26 @@
+{
+  "name": "@nova3d/renderer-webgl",
+  "version": "0.1.0",
+  "description": "Nova3D WebGL 渲染后端（WebGL2 优先，自动降级 WebGL1）",
+  "type": "module",
+  "main": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/esm/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "@nova3d/core": "0.1.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -b"
+  },
+  "module": "./dist/esm/index.js"
+}

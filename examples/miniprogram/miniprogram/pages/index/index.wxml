@@ -1,0 +1,51 @@
+<view class="stage">
+  <canvas
+    id="stageCanvas"
+    type="webgl"
+    class="gl"
+    disable-scroll
+  ></canvas>
+  <cover-view class="brand">
+    <cover-image class="brand-logo" src="/assets/nova3d-logo-white.png" />
+    <cover-text class="brand-word">nova3d</cover-text>
+  </cover-view>
+  <cover-view class="scene-info">
+    <cover-view class="scene-kicker">
+      <cover-text class="kicker-star">✦</cover-text>
+      <cover-text class="kicker-label"> LIVE 3D · NOVA3D ENGINE</cover-text>
+    </cover-view>
+    <cover-text class="scene-name">{{sceneName}}</cover-text>
+    <cover-text class="scene-desc">{{sceneDesc}}</cover-text>
+  </cover-view>
+  <cover-view class="dock">
+    <cover-view class="scene-tabs">
+      <cover-view
+        wx:for="{{scenes}}"
+        wx:key="key"
+        class="scene-tab {{activeScene === item.key ? 'active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="switchScene"
+      >
+        <cover-text class="tab-mark {{activeScene === item.key ? 'tab-mark-active' : ''}}">{{item.mark}}</cover-text>
+        <cover-text class="tab-label {{activeScene === item.key ? 'tab-label-active' : ''}}">{{item.name}}</cover-text>
+      </cover-view>
+    </cover-view>
+    <cover-view class="tools">
+      <cover-view class="tool" bindtap="toggleRotate">
+        <cover-text class="tool-label">{{autoRotate ? '⏸ 停止旋转' : '▶ 自动旋转'}}</cover-text>
+      </cover-view>
+      <cover-view class="tool" bindtap="goAbout">
+        <cover-text class="tool-label">关于 nova3d ›</cover-text>
+      </cover-view>
+    </cover-view>
+    <cover-view class="hint">
+      <cover-text class="hint-label">单指旋转 · 双指缩放 · 实时渲染</cover-text>
+    </cover-view>
+  </cover-view>
+  <cover-view class="hud">
+    <cover-text class="hud-line">{{fps}} FPS</cover-text>
+    <cover-text class="hud-line">{{drawCalls}} 绘制</cover-text>
+    <cover-text class="hud-line">{{triangles}} 面</cover-text>
+    <cover-text class="hud-line hud-back">{{backend}}</cover-text>
+  </cover-view>
+</view>
