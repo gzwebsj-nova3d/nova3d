@@ -453,56 +453,6 @@ npm run dev
 
 页面选择“3D LoRA 概念图”后，可展开“3D LoRA 概念图配置”修改 ComfyUI 地址、LoRA 文件名、强度和采样步数。生成成功后面板会显示概念图，同时继续构造可旋转、缩放的 Nova3D 场景；ComfyUI 不可用时会记录原因并回退到场景构造，不会阻塞整个页面。
 
-### Windows 桌面 EXE
-
-不想每次启动开发服务器和打开浏览器时，可以直接打包为单文件便携版 EXE：
-
-```bash
-npm install
-npm run dist:win
-```
-
-产物位于 `release/Nova3D-0.1.0-portable.exe`。双击即可运行，应用会自行启动本地场景服务并打开 3D 窗口，无需安装 Node.js 或 Chrome。Xiaomo 算子程序已随包携带；桌面版会检测 `http://127.0.0.1:8080/v1`，本地 Qwen 未运行时自动启动已安装的 `llama-server.exe`，默认加载 `E:\model\Qwen3.5-4B-Q4_K_M.gguf`，并只关闭由本应用启动的进程。远程大模型和 ComfyUI 仍按各自运行方式准备。
-
-可通过环境变量调整本地运行时：`NOVA_QWEN_URL`、`NOVA_QWEN_MODEL_PATH`、`NOVA_LLAMA_SERVER`、`NOVA_QWEN_GPU_LAYERS`、`NOVA_GPU_FIT_TARGET_MIB` 和 `NOVA_QWEN_CTX_SIZE`；视觉模型另有 `NOVA_VISION_GPU_LAYERS`。
-
-**GPU / CPU 分层（显存占用）**：`NOVA_QWEN_GPU_LAYERS` 与 `NOVA_VISION_GPU_LAYERS` 默认为整数 `24`——只把前 24 层留在 GPU（Vulkan），其余层交给 CPU。实测同一 4B 模型在 5GB 显卡上：99 层约 4785 MiB，24 层约 4266 MiB，**省约 520 MiB**。数字越大显存占用越高、CPU 分担越少；设 `0` 为全 CPU。
-
-可选值：`auto` 用 llama.cpp 的 `--fit on --fit-target <MIB>` 让引擎自适应（此时 `NOVA_GPU_FIT_TARGET_MIB` 默认 `1024` 生效，它是 fit 的"目标余量"，调大不一定降显存）；`all` 或 `99` 为全量上 GPU（显存充足时可用）。
-
-> 旧版本硬编码 `--gpu-layers 99`，既掐断了 llama.cpp 的自动适配（日志：`n_gpu_layers already set by user to 99, abort`），也在 5GB 显卡上把显存打满；现默认改为 24 层，把一部分计算挪到 CPU。
-
-单次完整场景生成默认最长等待 600 秒，可用 `NOVA_QWEN_TIMEOUT_MS` 调整；输出上限默认 3072 tokens，可用 `NOVA_QWEN_MAX_TOKENS` 调整。启动日志保存在应用用户数据目录的 `llama-server.log`。
-
-**双显卡（集显 + 独显）适配**：桌面端不再无条件强制 SwiftShader 软件渲染，默认按系统策略使用硬件 GPU。用 `NOVA_GPU_MODE` 控制显卡策略：
-
-| 值 | 行为 |
-|---|---|
-| `auto`（默认） | 忽略 GPU 黑名单、启用 GPU 光栅化，按系统/驱动策略自动选卡 |
-| `high-performance` | 额外强制 ANGLE 走 D3D11（Windows），倾向独显；WebGL `powerPreference=high-performance` |
-| `low-power` | 倾向集显；WebGL `powerPreference=low-power` |
-| `software` | 仅无物理 GPU 的环境（CI/远程桌面）使用，显式回退 SwiftShader |
-
-**首次进入显卡引导（Web）**：首次打开页面会弹出显卡选择窗口，提供「高性能显卡（独显优先）/ 省电显卡（集显优先）/ 系统自动」三项，并用临时 WebGL 上下文探测当前显卡型号供参考；选择立即生效并写入 localStorage，之后自动沿用。浏览器出于指纹防护不提供物理显卡清单，故引导按「偏好」而非枚举设备。顶部菜单「显卡 → 重新选择显卡…」可随时重新引导（重载后重新选择）。URL `?gpu=high-performance|low-power|default` 优先级高于本地保存值，`?gpu_setup=1` 强制重新引导。运行时实际用的显卡可在 HUD 看到精简型号，鼠标悬停 HUD 可查看完整厂商/型号、是否未遮蔽、是否为软件渲染。相关类型见 `GPUPreference` / `GPUInfo`，探测函数为 `detectGPUInfo()`，引导逻辑在 `examples/web/src/gpuOnboarding.ts`。
-
-**Windows 双显卡强制使用 NV 独显（重要）**：Windows 下 WebGL 的 `powerPreference:'high-performance'` 只是「提示」，Chrome/Edge 无法在网页层面选卡，始终使用系统/驱动指定的那块卡（这是 Chrome 官方限制，非本项目缺陷）。因此仅在引导弹窗里选「高性能」无法真正切到独显。真正生效的是 Windows 每应用 GPU 偏好，本项目提供脚本一键设置（只写 HKCU，无需管理员）：
-
-```bash
-npm run gpu:status        # 查询当前浏览器 GPU 偏好与已发现的浏览器 exe
-npm run gpu:high          # 强制 Chrome/Edge 用高性能独显（GpuPreference=2）
-npm run gpu:low           # 强制用集成显卡（GpuPreference=1）
-npm run gpu:auto          # 恢复让 Windows 决定（GpuPreference=0）
-npm run gpu:high -- --dry-run          # 仅预览命令，不改注册表
-npm run gpu:high -- --browser=edge     # 只处理 Edge
-```
-
-浏览器 exe 路径由环境变量（PROGRAMFILES / PROGRAMFILES(X86) / LOCALAPPDATA）自动发现，不硬编码盘符。修改后**必须完全关闭浏览器再重新打开**才生效。页面弹窗与顶部「显卡」菜单会如实显示当前是独显/集显/软件渲染：若探测到非独显，会直接提示运行 `npm run gpu:high`。显卡分类由 `classifyGPU()` 判定（`GPUInfo.kind`，值 `discrete|integrated|software|unknown`）。也可用 NVIDIA 控制面板「管理 3D 设置 → 程序设置 → 添加浏览器 exe → 高性能 NVIDIA 处理器」达到同样效果。
-
-开发桌面界面：
-
-```bash
-npm run desktop
-```
 
 ---
 
