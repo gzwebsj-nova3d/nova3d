@@ -397,30 +397,6 @@ npm run dev
 
 底部「自研推理引擎 · Neural3D」面板同样支持双模式：左侧下拉框可在「本地自研」（加载 self-trained 权重、纯浏览器推理）与「远程大模型」间切换。远程模式复用上面同一组 Base URL / 模型 ID / API Key 配置（页面「模型」菜单或 `NOVA_REMOTE_LLM_*` 环境变量），通过本地场景服务的 `POST /api/neural/spec` 代理调用 OpenAI 兼容接口，由远程模型输出 1–3 个 `ShapeSpec` 图元，再走本地 `specToGLB` 写入当前页面模型。API Key 不落 localStorage；远程失败会自动回退本地权重并在状态栏标注「本地回退」。可用 `npm run neural3d:verify:remote` 做端到端验证（含 mock 大模型服务）。
 
-#### 远端 4060 显卡推理（自研 CUDA kernel）
-
-文生3D 也可在远端 RTX 4060 上跑纯 CUDA forward（embedding / linear / relu 全手写 kernel，不链接 cuBLAS/cuDNN/PyTorch）：
-
-```bash
-NEURAL3D_PROMPT='红色的大球' REMOTE_SSH_PASS='你的 SSH 密码' npm run neural3d:infer:cuda
-```
-
-流程：`neural3d-cuda-prepare-infer.mjs` 把 v2 权重与提示词 token 打成 `infer.bin` → `neural3d-cuda-infer.py` 通过 SSH/SFTP 上传、远端 nvcc 编译并执行 → 取回 60 维形状码 → `neural3d-cuda-decode-infer.mjs` 解码并与本地 CPU 推理对比，输出 `output/neural3d/cuda_infer.glb`。连接参数可用 `REMOTE_SSH_HOST/PORT/USER/PASS`、`REMOTE_CUDA_DIR`、`REMOTE_VCVARS` 覆盖；提示词用 `NEURAL3D_PROMPT` 指定，权重路径可用 `NEURAL3D_TEXT_WEIGHTS` 覆盖。注意：xiaomo-vmm 的 RV64 guest 内没有 GPU 设备节点，显卡计算发生在远端宿主 4060，guest 只能通过 SSH/网络调用结果。
-
-#### 在远端 4060 宿主部署通用大模型（方案 C）
-
-xiaomo-vmm 的 guest 是 riscv64、无 GPU 设备、外网不通，原生安装通用 LLM 只能跑 1–3 tok/s 的量化小模型，没有实用价值。推荐做法是**模型留在宿主 4060，guest / 本机做瘦客户端**：
-
-- 宿主用 llama.cpp 的 **Vulkan 版**（`llama-b*-bin-win-vulkan-x64.zip`，约 37MB，4060 原生支持，性能接近 CUDA），模型从 ModelScope 下载（Qwen2.5-7B-Instruct Q4_K_M，两片共约 4.5GB）。
-- `llama-server` 以 `-ngl 99 --host 0.0.0.0 --port 11434` 启动，暴露 OpenAI 兼容 `/v1/chat/completions`。
-- guest 经 slirp 网关 `10.0.2.2:11434` 直接调用（`ping` 不通是 slirp 丢弃 ICMP，TCP 正常）；本机经 `npm run llm:forward` 的 SSH 端口转发访问 `127.0.0.1:11434`。
-- nova3d 面板「远程大模型」模式填 Base URL `http://127.0.0.1:11434/v1`、模型 ID `qwen2.5-7b`，即可让 4060 输出 ShapeSpec 并写入页面模型；0.5B 小模型对结构化 ShapeSpec 输出不可靠，仅适合通用对话验证。
-
-宿主侧部署脚本：`REMOTE_SSH_PASS='...' python scripts/llm-host-setup.py --model 7b`（`--status` 查看服务/GPU 状态）。转发脚本：`REMOTE_SSH_PASS='...' npm run llm:forward`。两者都不把密码写进文件，连接参数可用 `REMOTE_SSH_HOST/PORT/USER` 覆盖，端口用 `LLM_HOST_PORT` / `FORWARD_LOCAL_PORT` / `FORWARD_REMOTE_PORT` 覆盖。
-
-全链路验证（需宿主服务与本机转发均已启动）：`npm run neural3d:verify:4060`，实测 7B 经面板输出蓝色 torus、2304 面写入页面模型，截图 `output/neural-web-4060.png`。guest 内可直接用 `curl -X POST http://10.0.2.2:11434/v1/chat/completions ...` 调用同一份 4060 算力，无需在 VM 内安装任何模型。
-
-**生成结果的取景与画质**：程序化图元本身是 ±1 的合理尺寸，加载时**跳过** `loadGltf` 的按高度归一化（该归一化是给竖立人形用的，会把躺平的 torus 从 0.56 高放大约 6.8 倍导致相机贴脸）。生成后按模型**世界包围盒**立即 `setViewFrame()` 框到 3/4 斜俯视角，并收起坐标球。顶点色在 GLB 编码时做 sRGB→linear 转换（符合 glTF 规范），材质用 roughness 0.85 避免高光洗白颜色。图元细分已提高（sphere 32×20、torus 48×24、icosphere subdiv 2），单件约 2304 面。附带修复了渲染器 `RenderCollector` 的一个通用 bug：`visible=false` 之前不向子节点继承，导致坐标球 root 隐藏后轴环仍绘制；现与 `enabled` 一样跳过整棵子树，并有回归测试 `packages/engine/__tests__/RenderCollector.test.ts`。
 
 ### 接入 Qwen-Image-2.1 3D LoRA 概念图
 
