@@ -21,12 +21,6 @@ Nova3D 的做法是把差异收敛到**两个接缝**上：
 └────────────────────────┴─────────────────────────────┘
 ```
 
-- **core 不认识 GL，也不认识 `wx`**。它只定义「要画什么」（几何体、材质、相机、灯光）和「平台该提供什么」（`IPlatform`）。
-- **platform 和 renderer 是插件**。想接支付宝小程序？加一个 `AlipayPlatform` 即可，引擎主线和 core 一行都不用改。
-- **engine 只做装配**。它把平台、渲染器、场景连起来，不含任何平台判断。
-
-上图是**引擎核心**的四层；在此之上还有两个可选包，不参与跨平台接缝：**accel**（KAU 传播缓存、模型调用缓存、参数寻优、资源规划）和 **xiaomo**（LLM 场景生成业务：模板、张量算子、Qwen/ComfyUI 客户端）。它们只依赖 core/engine 的公开契约，可独立使用。完整的代码分层地图见 `docs/CODE_ARCHITECTURE.md`。
-
 ---
 
 ## 目录结构
@@ -250,25 +244,7 @@ WebGL1 和 WebGL2 都能直接编译 1.00；WebGL2 向下兼容。小程序各�
 
 在链接前调用 `bindAttribLocation` 固定 `aPosition=0 / aNormal=1 / aUv=2`。不这么做的话，某些驱动会把 `aNormal` 分到 0 号槽，VAO 里写的指针就全错位了。
 
----
 
-## 已修复的两个真实坑（供参考）
-
-这两个 bug 都是「有 drawCall 但画面空白」，非常典型：
-
-### 坑一：VAO 索引缓冲被污染
-
-`_upload()` 在上传新几何体时，如果**上一个物体的 VAO 仍处于绑定状态**，`bindBuffer(ELEMENT_ARRAY_BUFFER, ...)` 会改写那个 VAO 的索引状态。结果前一个物体的 `drawElements` 报 `INVALID_OPERATION (1282)`，完全不绘制。
-
-修复：上传前先 `bindVertexArray(null)`。这个 bug 只在「多物体 + 首次上传」时出现，极难从表象定位。
-
-### 坑二：`transform.position.set()` 不触发脏标记
-
-早期版本只监听 `transform.position = new Vec3(...)`，直接 `.set()` 修改时脏标记不动，物体位置改了但画面不动。
-
-修复：位置/缩放换成 Proxy 包装的 `ObservableVec3`。
-
----
 
 ## 端到端验证
 
